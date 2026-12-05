@@ -413,6 +413,10 @@
     z-index: 22;
   }
 
+  .sb-mobile-bar.is-supporter {
+    grid-template-columns: 1fr;
+  }
+
   .sb-mobile-bar .sb-crisis-btn,
   .sb-mobile-bar .sb-exit-btn {
     min-height: 42px;
