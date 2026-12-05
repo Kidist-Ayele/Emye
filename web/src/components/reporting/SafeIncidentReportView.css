@@ -1,0 +1,467 @@
+/* Safe Incident Report layout & cards */
+
+.safe-report-page {
+  width: 100%;
+  max-width: 1060px;
+  margin-inline: auto;
+  padding: 28px 32px 64px;
+}
+
+.safe-report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(265px, 315px);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Column Header */
+.safe-report-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #3b4b42;
+  margin: 0 0 6px;
+}
+
+.safe-report-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.75rem, 2.7vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #123325;
+  margin: 0 0 8px;
+}
+
+.safe-report-subtitle {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #4d534d;
+  max-width: 54ch;
+  margin: 0 0 20px;
+}
+
+/* Main Form Card */
+.safe-report-card {
+  background: #f3f1ec;
+  border: 1px solid #d8d5cc;
+  border-radius: 20px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 4px 20px rgba(18, 51, 37, 0.045);
+}
+
+.safe-report-section-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1b201c;
+  margin: 0 0 10px;
+}
+
+/* 3 Category Tiles */
+.safe-report-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.safe-report-type-btn {
+  text-align: left;
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1px solid #d3d0c7;
+  background: #e7e5de;
+  color: #1b201c;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 90ms ease;
+}
+
+.safe-report-type-btn:hover {
+  background: #e1dfd7;
+  border-color: #aab2aa;
+}
+
+.safe-report-type-btn:active {
+  transform: translateY(1px);
+}
+
+.safe-report-type-btn.is-selected {
+  background: #d3dcd3;
+  border: 1.5px solid #174b38;
+  box-shadow: 0 2px 10px rgba(18, 51, 37, 0.08);
+}
+
+.safe-report-type-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #174b38;
+  margin-bottom: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.safe-report-type-btn.is-selected .safe-report-type-icon {
+  background: #174b38;
+  color: #ffffff;
+}
+
+.safe-report-type-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1b201c;
+}
+
+.safe-report-type-sub {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #4f554f;
+}
+
+/* Form Inputs */
+.safe-report-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.safe-report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.safe-report-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #252b27;
+}
+
+.safe-report-input,
+.safe-report-textarea {
+  width: 100%;
+  background: #e6e4dd;
+  border: 1px solid #ccc8bf;
+  border-radius: 10px;
+  color: #1b201c;
+  font: inherit;
+  font-size: 0.875rem;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.safe-report-input {
+  min-height: 42px;
+  padding: 9px 13px;
+}
+
+.safe-report-textarea {
+  min-height: 118px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.safe-report-input::placeholder,
+.safe-report-textarea::placeholder {
+  color: #676b65;
+}
+
+.safe-report-input:hover,
+.safe-report-textarea:hover {
+  border-color: #b4b0a6;
+}
+
+.safe-report-input:focus,
+.safe-report-textarea:focus {
+  background: #faf9f5;
+  border-color: #174b38;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(23, 75, 56, 0.12);
+}
+
+/* Keep Encrypted Toggle Box */
+.safe-report-encrypt-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #e6e4dd;
+  border: 1px solid #cfccc3;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.safe-report-encrypt-box.is-checked {
+  background: #dfe6df;
+  border-color: #b8c6b9;
+}
+
+.safe-report-checkbox {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: #123325;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.safe-report-encrypt-title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1b201c;
+  line-height: 1.3;
+}
+
+.safe-report-encrypt-sub {
+  display: block;
+  font-size: 0.78125rem;
+  color: #4f554f;
+  margin-top: 2px;
+}
+
+/* Action Buttons */
+.safe-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.safe-report-primary-btn {
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 9999px;
+  border: 0;
+  background: #123325;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(18, 51, 37, 0.18);
+  transition: background-color 150ms ease, transform 90ms ease, box-shadow 150ms ease;
+}
+
+.safe-report-primary-btn:hover:not(:disabled) {
+  background: #0d271c;
+  box-shadow: 0 4px 12px rgba(18, 51, 37, 0.22);
+}
+
+.safe-report-primary-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.safe-report-primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.safe-report-secondary-btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  border: 1px solid #ccc8bf;
+  background: #eae8e1;
+  color: #1b201c;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.safe-report-secondary-btn:hover {
+  background: #dfddd5;
+  border-color: #b7b3a9;
+}
+
+/* Status Notice */
+.safe-report-status {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #d7e2d8;
+  border: 1px solid #b5c7b7;
+  color: #123325;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Saved Reports List (shown only after saving) */
+.safe-report-saved {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.safe-report-saved-title {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1b201c;
+  margin: 0;
+}
+
+.safe-report-saved-item {
+  background: #f3f1ec;
+  border: 1px solid #d8d5cc;
+  border-radius: 14px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.safe-report-saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.safe-report-saved-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #123325;
+  background: #d7e2d8;
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.safe-report-delete-btn {
+  border: 0;
+  background: transparent;
+  color: #8b1e1e;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.safe-report-delete-btn:hover {
+  background: rgba(139, 30, 30, 0.08);
+}
+
+/* Right Rail Cards */
+.safe-report-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.safe-report-control-card {
+  background: #ced7ce;
+  border: 1px solid #b8c4b8;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 2px 10px rgba(18, 51, 37, 0.04);
+}
+
+.safe-report-control-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f4f6f3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(18, 51, 37, 0.08);
+}
+
+.safe-report-rail-title {
+  font-family: var(--font-head);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #1b201c;
+  margin: 0 0 8px;
+}
+
+.safe-report-rail-text {
+  font-size: 0.84375rem;
+  line-height: 1.55;
+  color: #39423c;
+  margin: 0;
+}
+
+.safe-report-help-card {
+  background: #e3d5d1;
+  border: 1px solid #d1beb9;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 2px 10px rgba(139, 30, 30, 0.04);
+}
+
+.safe-report-help-text {
+  font-size: 0.84375rem;
+  line-height: 1.55;
+  color: #463f3d;
+  margin: 0 0 16px;
+}
+
+.safe-report-emergency-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: #ebd0cd;
+  border: 1px solid #d8aba7;
+  color: #8b1e1e;
+  font-size: 0.84375rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.safe-report-emergency-btn:hover {
+  background: #e5c3bf;
+  border-color: #cf9994;
+}
+
+@media (max-width: 900px) {
+  .safe-report-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .safe-report-page {
+    padding: 20px 16px calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .safe-report-card {
+    padding: 20px 16px;
+  }
+
+  .safe-report-types,
+  .safe-report-row-2 {
+    grid-template-columns: 1fr;
+  }
+}

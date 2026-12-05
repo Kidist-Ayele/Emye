@@ -80,10 +80,10 @@ export function ProfileIdentityFields({
   const emailErrorId = `${emailId}-error`
 
   return (
-    <div className="stack">
+    <div className="pf-fields-stack">
       <div className="pf-section-card">
         <span className="pf-section-icon" aria-hidden="true">
-          <UserIcon size={20} />
+          <UserIcon size={16} />
         </span>
         <div className="pf-section-body">
           <label className="pf-field-label" htmlFor={nicknameId}>
@@ -113,7 +113,7 @@ export function ProfileIdentityFields({
               onChange={(e) => onNicknameChange(e.target.value)}
             />
             <span className="pf-input-icon" aria-hidden="true">
-              <SparkleIcon />
+              <SparkleIcon size={15} />
             </span>
           </div>
           {errors.nickname && (
@@ -127,7 +127,7 @@ export function ProfileIdentityFields({
               className="pf-suggest-btn"
               onClick={() => onNicknameChange(suggestSafeNickname())}
             >
-              <BulbIcon />
+              <BulbIcon size={14} />
               <span>Suggest a safe nickname</span>
             </button>
           </div>
@@ -136,7 +136,7 @@ export function ProfileIdentityFields({
 
       <div className="pf-section-card">
         <span className="pf-section-icon" aria-hidden="true">
-          <MailFilledIcon size={19} />
+          <MailFilledIcon size={16} />
         </span>
         <div className="pf-section-body">
           <label className="pf-field-label" htmlFor={emailId}>
@@ -167,7 +167,7 @@ export function ProfileIdentityFields({
               onChange={(e) => onEmailChange(e.target.value)}
             />
             <span className="pf-input-icon" aria-hidden="true">
-              <MailOutlineIcon />
+              <MailOutlineIcon size={16} />
             </span>
           </div>
           {errors.email && (

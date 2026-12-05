@@ -203,7 +203,7 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
     }
     setListening(true)
     speakText(
-      'Your story matters. Your healing does too. ኀላዊ offers trauma-informed healing lessons, a private journal, and verified multilingual counsellors, all in one secure space.',
+      'Your story matters. Your healing does too. ኀላዊ offers trauma-informed healing lessons, a private journal, and verified multilingual counsellors,all in one secure space.',
       profile.language,
     )
     window.setTimeout(() => setListening(false), 7500)
@@ -266,7 +266,7 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
           />
         </svg>
 
-        <section className="ld-hero" aria-label="Welcome to SeneBel">
+        <section className="ld-hero" aria-label="Welcome to ኀላዊ">
           <div className="ld-hero-copy">
             <h1 className="ld-hero-title">
               Your story matters.
@@ -434,7 +434,7 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
               <h3 className="ld-pillar-title">Personal Growth</h3>
               <p className="ld-pillar-desc">
                 Build confidence and independence with practical, self-paced courses in safety, financial literacy,
-                digital skills, and creative care—downloadable for offline study.
+                digital skills, and creative care downloadable for offline study.
               </p>
               <button type="button" className="ld-pillar-link" onClick={onEnterPin}>
                 <span>Browse courses</span>
@@ -449,7 +449,7 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
               <h3 className="ld-pillar-title">Supporter Guide</h3>
               <p className="ld-pillar-desc">
                 A separate, practical guide for friends and family on what to say, what to avoid, and how to walk
-                beside someone—completely isolated from any survivor&apos;s private data.
+                beside someone completely isolated from any survivor&apos;s private data.
               </p>
               <button type="button" className="ld-pillar-link" onClick={onEnterPin}>
                 <span>Open supporter guide</span>

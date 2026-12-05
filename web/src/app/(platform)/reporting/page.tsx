@@ -1,5 +1,5 @@
-import { ReportingDirectory } from '@/components/reporting/ReportingDirectory'
+import { SafeIncidentReportView } from '@/components/reporting/SafeIncidentReportView'
 
 export default function ReportingPage() {
-  return <ReportingDirectory />
+  return <SafeIncidentReportView />
 }

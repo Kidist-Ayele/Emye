@@ -26,7 +26,7 @@ export function SeneBelMark({ size = 32 }: { size?: number }) {
 
 export function Logo({ href = ROUTES.DASHBOARD, compact = false }: { href?: string; compact?: boolean }) {
   return (
-    <Link href={href} className="brand-link" aria-label="SeneBel home">
+    <Link href={href} className="brand-link" aria-label="ኀላዊ home">
       <span style={{ color: '#123325', display: 'inline-flex' }}>
         <SeneBelMark size={compact ? 26 : 32} />
       </span>
