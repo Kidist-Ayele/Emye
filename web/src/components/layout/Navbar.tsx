@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { SUPPORTER_NAV, SURVIVOR_NAV } from '@/constants/navigation'
 import { ROUTES } from '@/constants/routes'
-import { useProfile } from '@/contexts/LanguageContext'
+import { useProfile, useTranslation } from '@/contexts/LanguageContext'
 import { speakText, stopSpeaking } from '@/hooks/useAudio'
 import { Icon } from '@/components/ui/Icon'
 import { LanguageSelector } from '@/components/shared/LanguageSelector'
@@ -16,6 +16,7 @@ import { MobileMenu, isNavActive } from './MobileMenu'
 export function Navbar() {
   const pathname = usePathname()
   const { profile } = useProfile()
+  const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [listening, setListening] = useState(false)
 
@@ -82,7 +83,7 @@ export function Navbar() {
             aria-label={listening ? 'Stop reading page aloud' : 'Listen to this page'}
           >
             <Icon name={listening ? 'stop' : 'volume'} size={18} />
-            <span className="hide-sm">{listening ? 'Stop' : 'Listen'}</span>
+            <span className="hide-sm">{listening ? t('shell.stop') : t('shell.listen')}</span>
           </button>
 
           <QuickExit />

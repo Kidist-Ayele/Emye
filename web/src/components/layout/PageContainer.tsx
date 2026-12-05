@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { useLanguage } from '@/contexts/LanguageContext'
+import { useTranslation } from '@/contexts/LanguageContext'
 import { speakText } from '@/hooks/useAudio'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -15,7 +15,7 @@ export function PageContainer({
   eyebrow,
   statusLabel,
   backTo,
-  backLabel = 'Back',
+  backLabel,
   narrow = false,
   listenText,
   children,
@@ -30,8 +30,9 @@ export function PageContainer({
   listenText?: string
   children: ReactNode
 }) {
-  const { language } = useLanguage()
+  const { language, t } = useTranslation()
   const hasTopbarBack = useInsidePlatformShell()
+  const resolvedBackLabel = backLabel ?? t('shell.back')
 
   return (
     <main id="main-content" className={`screen stack ${narrow ? 'screen-narrow' : ''}`} aria-label={title}>
@@ -50,7 +51,7 @@ export function PageContainer({
             }}
           >
             <Icon name="arrow-back" size={18} />
-            <span>{backLabel}</span>
+            <span>{resolvedBackLabel}</span>
           </Link>
         </div>
       )}
@@ -86,7 +87,7 @@ export function PageContainer({
                   aria-label="Listen to this section"
                 >
                   <Icon name="volume" size={16} />
-                  <span>Listen</span>
+                  <span>{t('shell.listen')}</span>
                 </Button>
               )}
             </div>

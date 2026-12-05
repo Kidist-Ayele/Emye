@@ -4,13 +4,14 @@ import Link from 'next/link'
 import { useEffect, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { ROUTES } from '@/constants/routes'
-import { useProfile } from '@/contexts/LanguageContext'
+import { useProfile, useTranslation } from '@/contexts/LanguageContext'
+import type { TranslationKey } from '@/lib/i18n'
 import './DashboardHome.css'
 
 type SpaceTile = {
   href: string
-  title: string
-  description: string
+  titleKey: TranslationKey
+  descKey: TranslationKey
   tone: 'sage' | 'rose'
   icon: ReactNode
 }
@@ -18,8 +19,8 @@ type SpaceTile = {
 type FutureTrack = {
   id: string
   href: string
-  title: string
-  coursesCount: string
+  titleKey: TranslationKey
+  count: number
   image: string
   alt: string
 }
@@ -68,22 +69,22 @@ function ArrowRightIcon({ size = 14 }: { size?: number }) {
 const PRIVATE_SPACES: SpaceTile[] = [
   {
     href: ROUTES.HEALING,
-    title: 'Healing Journey',
-    description: 'Explore tools for healing at your own pace.',
+    titleKey: 'dash.space1.title',
+    descKey: 'dash.space1.desc',
     tone: 'sage',
     icon: <LotusIcon />,
   },
   {
     href: ROUTES.JOURNAL,
-    title: 'Private Journal',
-    description: 'Write your thoughts in a locked private space.',
+    titleKey: 'dash.space2.title',
+    descKey: 'dash.space2.desc',
     tone: 'rose',
     icon: <JournalIcon />,
   },
   {
     href: ROUTES.SUPPORT,
-    title: 'Talk to someone',
-    description: 'Connect with a verified counsellor or support.',
+    titleKey: 'dash.space3.title',
+    descKey: 'dash.space3.desc',
     tone: 'sage',
     icon: <HeadsetIcon />,
   },
@@ -93,32 +94,32 @@ const FUTURE_TRACKS: FutureTrack[] = [
   {
     id: 'safety-confidence',
     href: ROUTES.COURSES,
-    title: 'Safety & Confidence',
-    coursesCount: '5 courses',
+    titleKey: 'dash.track1',
+    count: 5,
     image: '/images/courses/safety-confidence.jpg',
     alt: 'Shield pendant with a warm glowing heart',
   },
   {
     id: 'money-business',
     href: ROUTES.COURSES,
-    title: 'Money & Business',
-    coursesCount: '6 courses',
+    titleKey: 'dash.track2',
+    count: 6,
     image: '/images/courses/money-business.jpg',
     alt: 'Stack of gold coins beside a growing green sprout',
   },
   {
     id: 'digital-technology',
     href: ROUTES.COURSES,
-    title: 'Digital & Technology',
-    coursesCount: '7 courses',
+    titleKey: 'dash.track3',
+    count: 7,
     image: '/images/courses/digital-technology.jpg',
     alt: 'Laptop on a sunlit desk with a small green plant',
   },
   {
     id: 'creative-care',
     href: ROUTES.COURSES,
-    title: 'Creative & Care',
-    coursesCount: '5 courses',
+    titleKey: 'dash.track4',
+    count: 5,
     image: '/images/courses/creative-care.jpg',
     alt: 'Wooden artist palette and paintbrush',
   },
@@ -126,6 +127,7 @@ const FUTURE_TRACKS: FutureTrack[] = [
 
 export function DashboardHome() {
   const { profile } = useProfile()
+  const { t } = useTranslation()
   const router = useRouter()
 
   useEffect(() => {
@@ -135,15 +137,15 @@ export function DashboardHome() {
   if (profile.door === 'supporter') return null
 
   return (
-    <main id="main-content" className="sb-dashboard" aria-label="Home">
+    <main id="main-content" className="sb-dashboard" aria-label={t('nav.home')}>
       <section className="sb-hero" aria-label="Welcome and current healing step">
         <div>
           <h1 className="sb-hero-title">
-            {profile.nickname ? `Welcome back, ${profile.nickname}.` : 'Welcome back.'}
+            {profile.nickname
+              ? t('dash.welcomeNamed', { name: profile.nickname })
+              : t('dash.welcome')}
           </h1>
-          <p className="sb-hero-sub">
-            Take today one step at a time. You don&apos;t have to figure everything out today.
-          </p>
+          <p className="sb-hero-sub">{t('dash.sub')}</p>
         </div>
 
         <article className="sb-continue-card">
@@ -153,8 +155,8 @@ export function DashboardHome() {
             className="sb-continue-thumb"
           />
           <div className="sb-continue-body">
-            <p className="sb-continue-eyebrow">Continue your healing</p>
-            <h2 className="sb-continue-title">Healing Path: Understanding Trauma and Recovery</h2>
+            <p className="sb-continue-eyebrow">{t('dash.continueEyebrow')}</p>
+            <h2 className="sb-continue-title">{t('dash.continueTitle')}</h2>
             <div className="sb-progress-row">
               <div
                 className="sb-progress-track"
@@ -169,7 +171,7 @@ export function DashboardHome() {
               <span className="sb-progress-pct">{HEALING_PROGRESS}%</span>
             </div>
             <Link href={ROUTES.HEALING} className="sb-cta-btn">
-              <span>Continue Learning</span>
+              <span>{t('dash.continueCta')}</span>
               <ArrowRightIcon />
             </Link>
           </div>
@@ -178,7 +180,7 @@ export function DashboardHome() {
 
       <section className="sb-section" aria-labelledby="private-space-heading">
         <h2 id="private-space-heading" className="sb-section-title">
-          Your private space
+          {t('dash.privateSpace')}
         </h2>
         <div className="sb-space-grid">
           {PRIVATE_SPACES.map((space) => (
@@ -188,8 +190,8 @@ export function DashboardHome() {
               className={`sb-space-card sb-space-card--${space.tone}`}
             >
               <span className="sb-space-icon">{space.icon}</span>
-              <h3 className="sb-space-title">{space.title}</h3>
-              <p className="sb-space-desc">{space.description}</p>
+              <h3 className="sb-space-title">{t(space.titleKey)}</h3>
+              <p className="sb-space-desc">{t(space.descKey)}</p>
             </Link>
           ))}
         </div>
@@ -199,12 +201,12 @@ export function DashboardHome() {
         <div className="sb-section-head">
           <div>
             <h2 id="build-future-heading" className="sb-section-title">
-              Build your future
+              {t('dash.futureTitle')}
             </h2>
-            <p className="sb-section-sub">Explore skills and opportunities to grow.</p>
+            <p className="sb-section-sub">{t('dash.futureSub')}</p>
           </div>
           <Link href={ROUTES.COURSES} className="sb-view-all">
-            <span>View all</span>
+            <span>{t('dash.viewAll')}</span>
             <ArrowRightIcon />
           </Link>
         </div>
@@ -216,8 +218,8 @@ export function DashboardHome() {
                 <img src={track.image} alt={track.alt} className="sb-future-img" />
               </div>
               <div className="sb-future-body">
-                <h3 className="sb-future-title">{track.title}</h3>
-                <p className="sb-future-count">{track.coursesCount}</p>
+                <h3 className="sb-future-title">{t(track.titleKey)}</h3>
+                <p className="sb-future-count">{t('dash.coursesCount', { count: track.count })}</p>
               </div>
             </Link>
           ))}
