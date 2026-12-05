@@ -51,10 +51,10 @@ export function RoleSelectionStep() {
     <PageContainer
       narrow
       backTo={ROUTES.ONBOARDING.LANGUAGE}
-      backLabel={t('onboard.role.back')}
-      eyebrow={t('onboard.role.eyebrow')}
-      title={t('onboard.role.title')}
-      subtitle={t('onboard.role.sub')}
+      backLabel="Language"
+      eyebrow="Private & protected"
+      title="How can we help?"
+      subtitle="Select how you want to use ኀላዊ. You will choose a nickname and email on the next step."
     >
       <AudioPlayer textToRead="How can we help? Choose I am a survivor for private healing and care, or choose I want to support someone for the supporter guide." />
       <div className="stack">

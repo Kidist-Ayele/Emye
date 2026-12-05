@@ -100,6 +100,16 @@ function OpenBookIcon() {
   )
 }
 
+function ReportIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+      <path d="M14 3v5h5" />
+      <path d="M9 13h6M9 17h4" />
+    </svg>
+  )
+}
+
 function SettingsIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -154,12 +164,13 @@ function MenuIcon() {
 }
 
 const SURVIVOR_SIDEBAR_ITEMS: SidebarNavItem[] = [
-  { href: ROUTES.DASHBOARD, labelKey: 'nav.home', icon: (active) => <HomeIcon filled={active} /> },
-  { href: ROUTES.HEALING, labelKey: 'nav.healing', matchPrefix: ROUTES.HEALING, icon: () => <LotusIcon /> },
-  { href: ROUTES.JOURNAL, labelKey: 'nav.journal', matchPrefix: ROUTES.JOURNAL, icon: () => <JournalIcon /> },
-  { href: ROUTES.SUPPORT, labelKey: 'nav.support', matchPrefix: ROUTES.SUPPORT, icon: () => <HeadsetIcon /> },
-  { href: ROUTES.COURSES, labelKey: 'nav.courses', matchPrefix: ROUTES.COURSES, icon: () => <OpenBookIcon /> },
-  { href: ROUTES.SETTINGS, labelKey: 'nav.settings', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
+  { href: ROUTES.DASHBOARD, label: 'Home', icon: (active) => <HomeIcon filled={active} /> },
+  { href: ROUTES.HEALING, label: 'Healing Journey', matchPrefix: ROUTES.HEALING, icon: () => <LotusIcon /> },
+  { href: ROUTES.JOURNAL, label: 'Private Journal', matchPrefix: ROUTES.JOURNAL, icon: () => <JournalIcon /> },
+  { href: ROUTES.SUPPORT, label: 'Talk to someone', matchPrefix: ROUTES.SUPPORT, icon: () => <HeadsetIcon /> },
+  { href: ROUTES.COURSES, label: 'Build your future', matchPrefix: ROUTES.COURSES, icon: () => <OpenBookIcon /> },
+  { href: ROUTES.REPORTING, label: 'Report', matchPrefix: ROUTES.REPORTING, icon: () => <ReportIcon /> },
+  { href: ROUTES.SETTINGS, label: 'Privacy & Security', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
 ]
 
 const SUPPORTER_SIDEBAR_ITEMS: SidebarNavItem[] = [
@@ -215,7 +226,7 @@ function getDefaultTopbar(pathname: string, t: (key: TranslationKey) => string):
     return { title: t('nav.reporting'), backHref: ROUTES.REPORTING, showBell: true }
   }
   if (pathname === ROUTES.REPORTING) {
-    return { title: t('nav.reporting'), backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: 'Report', backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(ROUTES.SAFETY)) {
     return { title: t('nav.safety'), backHref: ROUTES.DASHBOARD, showBell: true }
@@ -360,7 +371,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
     }
     const heading = document.querySelector('main h1')?.textContent?.trim()
     const mainText = document.querySelector('main')?.textContent?.trim()?.slice(0, 260)
-    const announcement = heading || mainText || 'SeneBel private healing space'
+    const announcement = heading || mainText || 'ኀላዊ private healing space'
     setListening(true)
     speakText(announcement, profile.language)
     window.setTimeout(() => setListening(false), 6000)

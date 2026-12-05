@@ -1,0 +1,260 @@
+/* Enter / Create PIN modal card matching the botanical emblem design */
+
+.pin-stage {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #f5f3ec;
+}
+
+.pin-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: #fcfbf8;
+  border: 1px solid #e4e0d5;
+  border-radius: 22px;
+  padding: 36px 32px 30px;
+  box-shadow: 0 18px 44px rgba(18, 51, 37, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pin-card-glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 145px;
+  background: radial-gradient(
+    ellipse at top center,
+    rgba(227, 223, 206, 0.65) 0%,
+    rgba(252, 251, 248, 0) 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pin-botanical-bg {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 112px;
+  color: #ccc7b8;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pin-emblem {
+  position: relative;
+  z-index: 1;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #e1e4e2 52%, #c9cecb 100%);
+  border: 1px solid #d7dbd8;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(24, 34, 28, 0.1),
+    0 6px 16px rgba(24, 34, 28, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.pin-emblem-inner {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #f8f9f8 0%, #e2e6e3 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #2b4034;
+}
+
+.pin-title {
+  position: relative;
+  z-index: 1;
+  font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #23382c;
+  text-align: center;
+  margin: 0 0 6px;
+}
+
+.pin-subtitle {
+  position: relative;
+  z-index: 1;
+  font-size: 0.90625rem;
+  line-height: 1.45;
+  color: #3a403c;
+  text-align: center;
+  margin: 0 0 22px;
+}
+
+.pin-hint-box {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f3f1ea;
+  border: 1px solid #e2ded3;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #494f4a;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.pin-form {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pin-field-label {
+  display: block;
+  font-size: 0.84375rem;
+  font-weight: 700;
+  color: #1b201c;
+  margin-bottom: 8px;
+}
+
+.pin-boxes-wrap {
+  position: relative;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.pin-boxes-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pin-box {
+  height: 52px;
+  border-radius: 10px;
+  border: 1.5px solid #4c574f;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pin-box.is-active {
+  border-color: #23382c;
+  box-shadow: 0 0 0 3px rgba(35, 56, 44, 0.12);
+}
+
+.pin-box-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #23382c;
+}
+
+.pin-native-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px;
+}
+
+.pin-error {
+  margin: -8px 0 14px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #8b1e1e;
+  text-align: center;
+}
+
+.pin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.pin-primary-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  border: 0;
+  background: #2c4335;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 80ms ease;
+}
+
+.pin-primary-btn:hover:not(:disabled) {
+  background: #203328;
+}
+
+.pin-primary-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.pin-primary-btn:disabled {
+  opacity: 0.82;
+  cursor: not-allowed;
+}
+
+.pin-back-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  border: 1.5px solid #a3a9a4;
+  background: #ffffff;
+  color: #1b201c;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pin-back-btn:hover {
+  background: #f5f4ef;
+  border-color: #747d76;
+}
+
+@media (max-width: 440px) {
+  .pin-card {
+    padding: 28px 20px 24px;
+  }
+
+  .pin-boxes-grid {
+    gap: 7px;
+  }
+
+  .pin-box {
+    height: 46px;
+  }
+}

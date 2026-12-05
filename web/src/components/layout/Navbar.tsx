@@ -44,7 +44,7 @@ export function Navbar() {
     }
     const heading = document.querySelector('main h1')?.textContent?.trim()
     const mainText = document.querySelector('main')?.textContent?.trim()?.slice(0, 260)
-    const announcement = heading || mainText || 'Mela private healing space'
+    const announcement = heading || mainText || 'ኀላዊ private healing space'
     setListening(true)
     speakText(announcement, profile.language)
     window.setTimeout(() => setListening(false), 6000)

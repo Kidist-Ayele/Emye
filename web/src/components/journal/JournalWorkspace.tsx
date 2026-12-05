@@ -124,10 +124,7 @@ export function JournalWorkspace() {
         />
 
         <div className="jw-hero-copy">
-          <span className="jw-pin-pill">
-            <LockSmallIcon />
-            <span>PIN-protected • Saved only on this device</span>
-          </span>
+          
           <h1 className="jw-hero-title">Private Journal</h1>
           <p className="jw-hero-sub">
             Write freely or use a gentle prompt. Your entries are encrypted with your PIN and never leave this phone.
