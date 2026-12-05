@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   title: 'Notes',
   description: 'Daily notes',
   manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Notes',
+  },
   icons: {
     icon: '/icons/icon.svg',
     apple: '/icons/icon-192.png',

@@ -1,12 +1,14 @@
-// Lightweight offline-first Service Worker for low-connectivity areas.
+// Offline-first PWA Service Worker.
 // Privacy rule: NEVER cache /api/ responses, tokens, or personal payloads.
-const CACHE_NAME = 'notes-shell-v1'
+const CACHE_NAME = 'notes-shell-v2'
 const APP_SHELL = [
   '/',
   '/manifest.json',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/images/healing/healing-path.jpg',
+  '/images/healing/healing-journey.jpg',
 ]
 
 self.addEventListener('install', (event) => {
@@ -31,35 +33,31 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/console')) return
-
-  // Navigation requests: network-first with cached shell fallback for offline access.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined)
-          return res
-        })
-        .catch(async () => (await caches.match(request)) || (await caches.match('/'))),
-    )
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/console') ||
+    url.pathname.startsWith('/_next/webpack-hmr')
+  ) {
     return
   }
 
-  // Static assets (_next/static, icons, audio): stale-while-revalidate.
+  // Network-first with offline cache fallback so dev stays fresh while offline PWA still works.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone()
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined)
-          }
-          return res
-        })
-        .catch(() => cached)
-      return cached || fetchPromise
-    }),
+    fetch(request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined)
+        }
+        return res
+      })
+      .catch(async () => {
+        const cached = await caches.match(request)
+        if (cached) return cached
+        if (request.mode === 'navigate') {
+          return (await caches.match('/')) || Response.error()
+        }
+        return Response.error()
+      }),
   )
 })

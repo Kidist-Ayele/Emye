@@ -284,18 +284,66 @@
 }
 
 @media (max-width: 1040px) {
+  .sb-healing {
+    padding: 28px 24px 56px;
+  }
+
   .hj-grid {
     grid-template-columns: 1fr;
     gap: 28px;
   }
 
   .hj-media-card {
-    max-width: 400px;
+    max-width: 420px;
   }
 }
 
 @media (max-width: 860px) {
   .sb-healing {
-    padding: 26px 18px 94px;
+    padding: 22px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 540px) {
+  .hj-course-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+
+  .hj-course-progress {
+    width: 100%;
+  }
+
+  .hj-course-track {
+    flex: 1;
+    width: auto;
+  }
+
+  .hj-objectives-card {
+    padding: 16px;
+  }
+
+  .hj-audio-card {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .hj-pager {
+    gap: 10px;
+  }
+
+  .hj-prev-btn,
+  .hj-next-btn {
+    flex: 1;
+    min-height: 46px;
+    padding: 10px 14px;
+  }
+
+  .hj-media-card {
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
   }
 }

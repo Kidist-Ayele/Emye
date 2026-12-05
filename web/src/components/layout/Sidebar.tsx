@@ -9,7 +9,6 @@ import { useLock } from '@/contexts/LockContext'
 import { speakText, stopSpeaking } from '@/hooks/useAudio'
 import { Icon } from '@/components/ui/Icon'
 import { LanguageSelector } from '@/components/shared/LanguageSelector'
-import { QuickExit } from '@/components/shared/QuickExit'
 import './Sidebar.css'
 
 export type TopbarConfig = {
@@ -409,8 +408,6 @@ export function PlatformShell({ children }: { children: ReactNode }) {
                 <Icon name={listening ? 'stop' : 'volume'} size={18} />
                 <span className="hide-sm">{listening ? 'Stop' : 'Listen'}</span>
               </button>
-
-              <QuickExit />
 
               {topbar.showBell !== false && (
                 <Link

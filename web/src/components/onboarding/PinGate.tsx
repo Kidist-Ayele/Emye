@@ -7,6 +7,7 @@ import { useProfile } from '@/contexts/LanguageContext'
 import { useLock } from '@/contexts/LockContext'
 import { isValidPin, sanitizeDigits } from '@/lib/validations'
 import { Button, Card, TextInput } from '@/components/ui'
+import { DesktopLanding } from './DesktopLanding'
 
 const FAKE_NOTES = [
   { title: 'Groceries', preview: 'Teff flour, tomatoes, onions, cooking oil, lentils' },
@@ -20,7 +21,29 @@ export function PinGate() {
   const { profile, ready } = useProfile()
   const router = useRouter()
   const [showPin, setShowPin] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [isDesktopWeb, setIsDesktopWeb] = useState(false)
   const taps = useRef(0)
+
+  useEffect(() => {
+    setMounted(true)
+    const mqWidth = window.matchMedia('(min-width: 861px)')
+    const mqStandalone = window.matchMedia('(display-mode: standalone)')
+
+    const evaluate = () => {
+      const nav = window.navigator as { standalone?: boolean }
+      const installedPwa = mqStandalone.matches || nav.standalone === true
+      setIsDesktopWeb(mqWidth.matches && !installedPwa)
+    }
+
+    evaluate()
+    mqWidth.addEventListener('change', evaluate)
+    mqStandalone.addEventListener('change', evaluate)
+    return () => {
+      mqWidth.removeEventListener('change', evaluate)
+      mqStandalone.removeEventListener('change', evaluate)
+    }
+  }, [])
 
   useEffect(() => {
     if (status === 'unlocked' && ready) {
@@ -29,13 +52,30 @@ export function PinGate() {
     }
   }, [status, ready, profile, router])
 
-  if (status === 'loading') return null
+  if (!mounted || status === 'loading') return null
 
+  if (showPin) {
+    return (
+      <PinPad
+        mode={status === 'new' ? 'create' : 'unlock'}
+        onDone={
+          status === 'new'
+            ? async (pin) => (await createPin(pin), true)
+            : unlock
+        }
+        onCancel={() => setShowPin(false)}
+      />
+    )
+  }
+
+  // Desktop browser (non-standalone PWA): show SeneBel landing page until Sign Up is clicked.
+  if (isDesktopWeb) {
+    return <DesktopLanding onEnterPin={() => setShowPin(true)} />
+  }
+
+  // Mobile app / installed PWA: disguised Notes app flow.
   if (status === 'new') {
     return <PinPad mode="create" onDone={async (pin) => (await createPin(pin), true)} />
-  }
-  if (showPin) {
-    return <PinPad mode="unlock" onDone={unlock} onCancel={() => setShowPin(false)} />
   }
 
   return (
@@ -121,7 +161,7 @@ function PinPad({
       {mode === 'create' && first === null && (
         <Card soft>
           <p className="muted" style={{ fontSize: '0.9375rem' }}>
-            This app looks like a notes app. To open it next time, tap the word “Notes” three times, then enter your PIN.
+            This app looks like a notes app on mobile. To open it next time, tap the word “Notes” three times, then enter your PIN.
           </p>
         </Card>
       )}
