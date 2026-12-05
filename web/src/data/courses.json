@@ -1,0 +1,71 @@
+{
+  "_note": "Synthetic catalogue. Partners named in the pitch are organisations to approach, not confirmed.",
+  "tracks": [
+    {
+      "id": "safety-health",
+      "title": {
+        "en": "Safety and health"
+      }
+    },
+    {
+      "id": "money-business",
+      "title": {
+        "en": "Money and business"
+      }
+    },
+    {
+      "id": "digital-tech",
+      "title": {
+        "en": "Digital and tech"
+      }
+    },
+    {
+      "id": "creative-care",
+      "title": {
+        "en": "Creative and care"
+      }
+    }
+  ],
+  "courses": [
+    {
+      "id": "self-defence-basics",
+      "track": "safety-health",
+      "title": {
+        "en": "Self-defence basics (your choice)"
+      },
+      "delivery": "in_person",
+      "partner": "To confirm",
+      "certificate": true
+    },
+    {
+      "id": "intro-digital",
+      "track": "digital-tech",
+      "title": {
+        "en": "Introduction to digital skills"
+      },
+      "delivery": "online",
+      "partner": "To confirm",
+      "certificate": true
+    },
+    {
+      "id": "saving-basics",
+      "track": "money-business",
+      "title": {
+        "en": "Saving and budgeting"
+      },
+      "delivery": "online",
+      "partner": "To confirm",
+      "certificate": true
+    },
+    {
+      "id": "tailoring",
+      "track": "creative-care",
+      "title": {
+        "en": "Tailoring and design"
+      },
+      "delivery": "in_person",
+      "partner": "To confirm",
+      "certificate": true
+    }
+  ]
+}

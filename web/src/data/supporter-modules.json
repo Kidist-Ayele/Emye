@@ -1,0 +1,41 @@
+{
+  "_note": "PLACEHOLDER CONTENT for the supporter guide. To be written with the psychologist.",
+  "modules": [
+    {
+      "id": "listen",
+      "title": {
+        "en": "How to listen without blame"
+      },
+      "text": {
+        "en": "[Placeholder]"
+      }
+    },
+    {
+      "id": "dont-say",
+      "title": {
+        "en": "What not to say"
+      },
+      "text": {
+        "en": "[Placeholder]"
+      }
+    },
+    {
+      "id": "get-care",
+      "title": {
+        "en": "Helping her get care"
+      },
+      "text": {
+        "en": "[Placeholder]"
+      }
+    },
+    {
+      "id": "yourself",
+      "title": {
+        "en": "Looking after yourself"
+      },
+      "text": {
+        "en": "[Placeholder]"
+      }
+    }
+  ]
+}

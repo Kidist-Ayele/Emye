@@ -1,0 +1,74 @@
+{
+  "_note": "PLACEHOLDER CONTENT. Every lesson must be written and signed off by a psychologist AND a religious leader (decision #6, #12). Never mention forgiveness (decision #7). Synthetic text only for the demo.",
+  "lessons": [
+    {
+      "id": "step-1",
+      "step": 1,
+      "minutes": 5,
+      "title": {
+        "en": "You are safe here",
+        "am": ""
+      },
+      "text": {
+        "neutral": {
+          "en": "[Placeholder] What happened was not your fault..."
+        },
+        "orthodox": {
+          "en": "[Placeholder: Orthodox version, written with an Orthodox adviser]"
+        },
+        "muslim": {
+          "en": "[Placeholder: Muslim version, written with a Muslim adviser]"
+        },
+        "protestant": {
+          "en": "[Placeholder: Protestant version]"
+        },
+        "catholic": {
+          "en": "[Placeholder: Catholic version]"
+        }
+      },
+      "audio": {
+        "en": "/audio/step-1-en.mp3",
+        "am": "/audio/step-1-am.mp3"
+      },
+      "reflection": {
+        "en": "What is one small thing that helped you feel calm today?"
+      }
+    },
+    {
+      "id": "step-2",
+      "step": 2,
+      "minutes": 6,
+      "title": {
+        "en": "Your body remembers",
+        "am": ""
+      },
+      "text": {
+        "neutral": {
+          "en": "[Placeholder] Sleep problems, fear and numbness are common reactions..."
+        }
+      },
+      "audio": {},
+      "reflection": {
+        "en": "When do you feel most tense? Where do you feel it?"
+      }
+    },
+    {
+      "id": "step-3",
+      "step": 3,
+      "minutes": 6,
+      "title": {
+        "en": "Hope, step by step",
+        "am": ""
+      },
+      "text": {
+        "neutral": {
+          "en": "[Placeholder]"
+        }
+      },
+      "audio": {},
+      "reflection": {
+        "en": "What would you like to get back in your life?"
+      }
+    }
+  ]
+}
