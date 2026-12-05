@@ -167,6 +167,10 @@ const SUPPORTER_SIDEBAR_ITEMS: SidebarNavItem[] = [
   { href: ROUTES.SETTINGS, label: 'Privacy & Security', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
 ]
 
+function isSupporterMode(door: string | undefined, pathname: string): boolean {
+  return door === 'supporter' || pathname.startsWith(ROUTES.SUPPORTER)
+}
+
 function isSidebarItemActive(pathname: string, item: SidebarNavItem): boolean {
   if (pathname === item.href) return true
   if (item.matchPrefix && pathname.startsWith(`${item.matchPrefix}/`)) return true
@@ -235,7 +239,7 @@ export function Sidebar({
   const { profile } = useProfile()
   const { lock } = useLock()
 
-  const isSupporter = profile.door === 'supporter'
+  const isSupporter = isSupporterMode(profile.door, pathname)
   const navItems = isSupporter ? SUPPORTER_SIDEBAR_ITEMS : SURVIVOR_SIDEBAR_ITEMS
   const homeHref = isSupporter ? ROUTES.SUPPORTER : ROUTES.DASHBOARD
 
@@ -278,10 +282,12 @@ export function Sidebar({
       </div>
 
       <div className="sb-sidebar-actions">
-        <Link href={ROUTES.SAFETY} className="sb-crisis-btn" onClick={onClose}>
-          <ShieldIcon />
-          <span>I&apos;m not safe right now</span>
-        </Link>
+        {!isSupporter && (
+          <Link href={ROUTES.SAFETY} className="sb-crisis-btn" onClick={onClose}>
+            <ShieldIcon />
+            <span>I&apos;m not safe right now</span>
+          </Link>
+        )}
         <button type="button" className="sb-exit-btn" onClick={handleQuickExit}>
           <ExitIcon />
           <span>Quick Exit</span>
@@ -311,6 +317,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { profile } = useProfile()
   const { lock } = useLock()
+  const isSupporter = isSupporterMode(profile.door, pathname)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [listening, setListening] = useState(false)
   const [customTopbar, setCustomTopbar] = useState<TopbarConfig | null>(null)
@@ -453,12 +460,19 @@ export function PlatformShell({ children }: { children: ReactNode }) {
           <div className="sb-main-body">{children}</div>
         </div>
 
-        <div className="sb-mobile-bar" aria-label="Safety shortcuts">
-          <Link href={ROUTES.SAFETY} className="sb-crisis-btn">
-            <ShieldIcon />
-            <span>I&apos;m not safe right now</span>
-          </Link>
-          <button type="button" className="sb-exit-btn" onClick={handleQuickExit} style={{ width: 'auto' }}>
+        <div className={`sb-mobile-bar ${isSupporter ? 'is-supporter' : ''}`} aria-label="Safety shortcuts">
+          {!isSupporter && (
+            <Link href={ROUTES.SAFETY} className="sb-crisis-btn">
+              <ShieldIcon />
+              <span>I&apos;m not safe right now</span>
+            </Link>
+          )}
+          <button
+            type="button"
+            className="sb-exit-btn"
+            onClick={handleQuickExit}
+            style={{ width: isSupporter ? '100%' : 'auto' }}
+          >
             <ExitIcon />
             <span>Quick Exit</span>
           </button>

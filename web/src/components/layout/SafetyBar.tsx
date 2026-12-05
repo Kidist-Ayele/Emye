@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 
 export function SafetyBar() {
   const pathname = usePathname()
-  if (pathname === ROUTES.SAFETY) return null
+  if (pathname === ROUTES.SAFETY || pathname.startsWith(ROUTES.SUPPORTER)) return null
 
   return (
     <aside className="safety-bar" aria-label="Urgent safety support">
