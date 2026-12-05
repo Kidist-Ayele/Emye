@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { AppProviders } from '@/providers/AppProviders'
 import './globals.css'
+import '@/components/ui/primitives.css'
+import './display-preferences.css'
 
 // Disguise: neutral tab title and manifest name on purpose. Never put "Mela" or "survivor" here.
 export const metadata: Metadata = {

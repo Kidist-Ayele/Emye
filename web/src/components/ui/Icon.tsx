@@ -20,6 +20,24 @@ export type IconName =
   | 'check'
   | 'calendar'
   | 'journal'
+  | 'book'
+  | 'clock'
+  | 'award'
+  | 'layers'
+  | 'chevron-right'
+  | 'chevron-down'
+  | 'arrow-right'
+  | 'heart'
+  | 'users'
+  | 'eye'
+  | 'text-size'
+  | 'contrast'
+  | 'motion'
+  | 'bell'
+  | 'trash'
+  | 'refresh'
+  | 'file'
+  | 'help'
 
 type IconProps = {
   name: IconName
@@ -172,6 +190,127 @@ export function Icon({ name, size = 20, className = '', ...rest }: IconProps) {
         <svg {...common}>
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      )
+    case 'book':
+      return (
+        <svg {...common}>
+          <path d="M12 6.5c-2-1.4-4.5-1.8-7.5-1.5v12.5c3-.3 5.5.1 7.5 1.5 2-1.4 4.5-1.8 7.5-1.5V5c-3-.3-5.5.1-7.5 1.5Z" />
+          <path d="M12 6.5V19" />
+        </svg>
+      )
+    case 'clock':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      )
+    case 'award':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="9" r="6" />
+          <path d="M8.5 14 7 22l5-3 5 3-1.5-8" />
+        </svg>
+      )
+    case 'layers':
+      return (
+        <svg {...common}>
+          <path d="m12 3 9 5-9 5-9-5 9-5z" />
+          <path d="m3 13 9 5 9-5" />
+        </svg>
+      )
+    case 'chevron-right':
+      return (
+        <svg {...common}>
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      )
+    case 'chevron-down':
+      return (
+        <svg {...common}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      )
+    case 'arrow-right':
+      return (
+        <svg {...common}>
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      )
+    case 'heart':
+      return (
+        <svg {...common}>
+          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+        </svg>
+      )
+    case 'users':
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+          <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+        </svg>
+      )
+    case 'eye':
+      return (
+        <svg {...common}>
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      )
+    case 'text-size':
+      return (
+        <svg {...common}>
+          <path d="M3 19 8 5l5 14M4.8 14h6.4" />
+          <path d="M15 19l3-8 3 8M15.9 16.6h4.2" />
+        </svg>
+      )
+    case 'contrast':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" stroke="none" />
+        </svg>
+      )
+    case 'motion':
+      return (
+        <svg {...common}>
+          <path d="M3 12h4l3-7 4 14 3-7h4" />
+        </svg>
+      )
+    case 'bell':
+      return (
+        <svg {...common}>
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8.5-3 8.5h18s-3-1.5-3-8.5" />
+          <path d="M10.3 20a2 2 0 0 0 3.4 0" />
+        </svg>
+      )
+    case 'trash':
+      return (
+        <svg {...common}>
+          <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+        </svg>
+      )
+    case 'refresh':
+      return (
+        <svg {...common}>
+          <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4" />
+          <path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" />
+        </svg>
+      )
+    case 'file':
+      return (
+        <svg {...common}>
+          <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" />
+          <path d="M14 3v5h5M9 13h6M9 17h6" />
+        </svg>
+      )
+    case 'help':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.1-2.4 3.8M12 17h.01" />
         </svg>
       )
   }

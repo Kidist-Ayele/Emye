@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { LockProvider } from '@/contexts/LockContext'
 import { ProfileProvider, useProfile } from '@/contexts/LanguageContext'
 import { speakText } from '@/hooks/useAudio'
+import { applyDisplay, resolveDisplay } from '@/lib/display-preferences'
 import { on } from '@/lib/events'
 
 function VoiceRouteAnnouncer() {
@@ -19,6 +20,18 @@ function VoiceRouteAnnouncer() {
     }, 120)
     return () => window.clearTimeout(timer)
   }, [pathname, profile.voice, profile.language])
+
+  return null
+}
+
+/** Applies saved display preferences while unlocked; resets to defaults when locked (decoy stays neutral). */
+function DisplayPreferencesApplier() {
+  const { profile, ready } = useProfile()
+  const d = resolveDisplay(ready ? profile.display : undefined)
+
+  useEffect(() => {
+    applyDisplay(d)
+  }, [d.textSize, d.contrast, d.motion, d.underlineLinks]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return null
 }
@@ -40,6 +53,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <LockProvider>
       <ProfileProvider>
         <VoiceRouteAnnouncer />
+        <DisplayPreferencesApplier />
         {children}
       </ProfileProvider>
     </LockProvider>

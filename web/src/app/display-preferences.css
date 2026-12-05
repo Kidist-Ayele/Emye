@@ -1,0 +1,63 @@
+/* Display & accessibility preferences (Settings → Accessibility).
+   Driven by data attributes on <html> set in lib/display-preferences.ts. */
+
+/* Text size. Global type is in rem, so scale the root; the platform shell uses px,
+   so also zoom its content area (not the sidebar, which keeps its layout). */
+html[data-text-size='large'] {
+  font-size: 112.5%;
+}
+
+html[data-text-size='xlarge'] {
+  font-size: 125%;
+}
+
+html[data-text-size='large'] .sb-main-body {
+  zoom: 1.12;
+}
+
+html[data-text-size='xlarge'] .sb-main-body {
+  zoom: 1.25;
+}
+
+/* Higher contrast: darker secondary text and borders, stronger focus ring. */
+html[data-contrast='high'] {
+  --on-surface: #000000;
+  --on-surface-variant: #2b2f2c;
+  --outline: #3b403c;
+  --outline-variant: #6d736e;
+  --primary: #0b3324;
+}
+
+html[data-contrast='high'] .sb-shell {
+  --sb-ink: #000000;
+  --sb-ink-soft: #1f231f;
+  --sb-ink-muted: #2b2f2c;
+  --sb-border: #6d736e;
+  --sb-forest: #0b2a1d;
+}
+
+html[data-contrast='high'] :where(a:any-link, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #ffd166;
+}
+
+/* Underlined links make links findable without relying on colour. */
+html[data-links='underline'] main a:any-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Reduced motion, chosen in-app (the OS-level media query is in globals.css). */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion='reduce'] :is(.sb-space-card, .sb-future-card, .lp-card):hover {
+  transform: none;
+}
