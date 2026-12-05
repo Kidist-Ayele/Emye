@@ -51,19 +51,6 @@ function GuideIcon({ id }: { id: SupporterGuideId }) {
   }
 }
 
-function GuideIllustration() {
-  return (
-    <svg viewBox="0 0 220 160" className="sg-illustration" role="img" aria-label="Two leaves growing from one stem">
-      <circle cx="110" cy="80" r="74" fill="#cbd3ca" />
-      <circle cx="150" cy="58" r="30" fill="#dfd0ca" opacity="0.85" />
-      <path d="M110 140C110 110 108 88 100 62" stroke="#123325" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M104 92C80 92 62 78 58 56c24 0 42 14 46 36Z" fill="#123325" opacity="0.85" />
-      <path d="M108 76c6-24 26-38 50-36-4 24-24 38-50 36Z" fill="#2f5a46" opacity="0.9" />
-      <path d="M104 92C88 84 76 72 66 60M108 76c14-10 28-20 40-30" stroke="#e9e7e1" strokeWidth="1.6" fill="none" />
-    </svg>
-  )
-}
-
 export function SupporterHomeView() {
   const [heroImgFailed, setHeroImgFailed] = useState(false)
 

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { LANGUAGES } from '@/constants/languages'
 import { ROUTES } from '@/constants/routes'
-import { useProfile } from '@/contexts/LanguageContext'
+import { useProfile, useTranslation } from '@/contexts/LanguageContext'
 import { validateProfileIdentity } from '@/lib/validations'
 import { authService } from '@/services/auth.service'
 import type { FaithPath } from '@/types/user.types'
@@ -17,10 +17,11 @@ import './ProfileSetup.css'
 
 export function LanguageStep() {
   const { update } = useProfile()
+  const { t } = useTranslation()
   const router = useRouter()
 
   return (
-    <PageContainer narrow eyebrow="Step 1 · Language" title="Choose your language">
+    <PageContainer narrow eyebrow={t('onboard.lang.eyebrow')} title={t('onboard.lang.title')}>
       <AudioPlayer textToRead="Welcome. Choose your preferred language to continue privately at your own pace." />
       <div className="stack">
         {LANGUAGES.map((l) => (
@@ -43,16 +44,17 @@ export function LanguageStep() {
 
 export function RoleSelectionStep() {
   const { update } = useProfile()
+  const { t } = useTranslation()
   const router = useRouter()
 
   return (
     <PageContainer
       narrow
       backTo={ROUTES.ONBOARDING.LANGUAGE}
-      backLabel="Language"
-      eyebrow="Private & protected"
-      title="How can we help?"
-      subtitle="Select how you want to use SeneBel. You will choose a nickname and email on the next step."
+      backLabel={t('onboard.role.back')}
+      eyebrow={t('onboard.role.eyebrow')}
+      title={t('onboard.role.title')}
+      subtitle={t('onboard.role.sub')}
     >
       <AudioPlayer textToRead="How can we help? Choose I am a survivor for private healing and care, or choose I want to support someone for the supporter guide." />
       <div className="stack">
@@ -65,8 +67,8 @@ export function RoleSelectionStep() {
             router.push(ROUTES.ONBOARDING.PROFILE)
           }}
         >
-          <h2>I&apos;m a survivor</h2>
-          <p className="muted">Private healing, support, journal, and help when you are ready</p>
+          <h2>{t('onboard.role.survivorTitle')}</h2>
+          <p className="muted">{t('onboard.role.survivorDesc')}</p>
         </button>
         <button
           type="button"
@@ -77,8 +79,8 @@ export function RoleSelectionStep() {
             router.push(ROUTES.ONBOARDING.PROFILE)
           }}
         >
-          <h2>I know a survivor and want to help</h2>
-          <p className="muted">Learn how to listen and support safely. Kept separate from survivor data.</p>
+          <h2>{t('onboard.role.supporterTitle')}</h2>
+          <p className="muted">{t('onboard.role.supporterDesc')}</p>
         </button>
       </div>
     </PageContainer>
@@ -87,6 +89,7 @@ export function RoleSelectionStep() {
 
 export function ProfileSetupStep() {
   const { profile, ready, update } = useProfile()
+  const { t } = useTranslation()
   const router = useRouter()
   const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
@@ -171,7 +174,7 @@ export function ProfileSetupStep() {
         <div className="pf-back-row">
           <Link href={ROUTES.ONBOARDING.ROLE} className="pf-back-link">
             <Icon name="arrow-back" size={16} />
-            <span>Back to role</span>
+            <span>{t('onboard.profile.back')}</span>
           </Link>
         </div>
 
@@ -200,14 +203,12 @@ export function ProfileSetupStep() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.4 0-7.5 2.3-7.5 5v1a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-1c0-2.7-3.1-5-7.5-5Z" />
               </svg>
-              <span>Step 3 · Your profile</span>
+              <span>{t('onboard.profile.pill')}</span>
             </span>
             <h1 id="profile-setup-heading" className="pf-title">
-              Choose your nickname &amp; email
+              {t('onboard.profile.title')}
             </h1>
-            <p className="pf-subtitle">
-              Your nickname appears on your screen and in support chats. Your email lets us notify you if anything new is added.
-            </p>
+            <p className="pf-subtitle">{t('onboard.profile.sub')}</p>
           </header>
 
           <form className="pf-form" onSubmit={handleSubmit} noValidate aria-labelledby="profile-setup-heading">
@@ -230,7 +231,7 @@ export function ProfileSetupStep() {
               onEmailNotificationsChange={setEmailNotifications}
             />
             <button type="submit" className="pf-submit-btn" disabled={busy}>
-              <span>{busy ? 'Saving…' : 'Continue'}</span>
+              <span>{busy ? t('onboard.profile.saving') : t('onboard.profile.continue')}</span>
               {!busy && (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14" />
@@ -255,6 +256,7 @@ const PATHS: { id: FaithPath; label: string }[] = [
 
 export function PathStep() {
   const { profile, ready, update } = useProfile()
+  const { t } = useTranslation()
   const router = useRouter()
 
   useEffect(() => {
@@ -267,10 +269,10 @@ export function PathStep() {
     <PageContainer
       narrow
       backTo={ROUTES.ONBOARDING.PROFILE}
-      backLabel="Profile"
-      eyebrow="Your choice"
-      title="Choose your healing path"
-      subtitle="You can change this later in settings."
+      backLabel={t('onboard.path.back')}
+      eyebrow={t('onboard.path.eyebrow')}
+      title={t('onboard.path.title')}
+      subtitle={t('onboard.path.sub')}
     >
       <div className="stack">
         {PATHS.map((p) => (
@@ -293,6 +295,7 @@ export function PathStep() {
 
 export function FirstStepQuestion() {
   const { profile, ready, update } = useProfile()
+  const { t } = useTranslation()
   const router = useRouter()
 
   useEffect(() => {
@@ -307,22 +310,22 @@ export function FirstStepQuestion() {
   }
 
   return (
-    <PageContainer narrow eyebrow="Gentle check-in" title="One gentle question">
+    <PageContainer narrow eyebrow={t('onboard.first.eyebrow')} title={t('onboard.first.title')}>
       <Card soft>
-        <p style={{ fontSize: '1.05rem', fontWeight: 600 }}>Did this happen in the last 5 days?</p>
+        <p style={{ fontSize: '1.05rem', fontWeight: 600 }}>{t('onboard.first.q')}</p>
         <p className="muted" style={{ fontSize: '0.875rem' }}>
-          You can skip this question. If it happened recently, we can share time-sensitive medical options right away.
+          {t('onboard.first.hint')}
         </p>
       </Card>
       <div className="stack">
         <Button block onClick={() => done('recent')}>
-          Yes
+          {t('onboard.first.yes')}
         </Button>
         <Button variant="secondary" block onClick={() => done('not_recent')}>
-          No
+          {t('onboard.first.no')}
         </Button>
         <Button variant="ghost" block onClick={() => done('skipped')}>
-          Skip for now
+          {t('onboard.first.skip')}
         </Button>
       </div>
     </PageContainer>

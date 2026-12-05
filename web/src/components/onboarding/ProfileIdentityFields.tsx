@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, type RefObject } from 'react'
+import { useTranslation } from '@/contexts/LanguageContext'
 import { suggestSafeNickname } from '@/lib/validations'
 import './ProfileSetup.css'
 
@@ -73,6 +74,7 @@ export function ProfileIdentityFields({
   onEmailChange,
   onEmailNotificationsChange,
 }: ProfileIdentityFieldsProps) {
+  const { t } = useTranslation()
   const nicknameId = useId()
   const emailId = useId()
   const checkboxId = useId()
@@ -87,7 +89,7 @@ export function ProfileIdentityFields({
         </span>
         <div className="pf-section-body">
           <label className="pf-field-label" htmlFor={nicknameId}>
-            Nickname
+            {t('onboard.profile.nicknameLabel')}
           </label>
           {showDescriptions && (
             <p className="pf-field-hint">
@@ -106,7 +108,7 @@ export function ProfileIdentityFields({
               maxLength={32}
               autoComplete="nickname"
               enterKeyHint="next"
-              placeholder="e.g. Olive-A1B"
+              placeholder={t('onboard.profile.nicknamePlaceholder')}
               value={nickname}
               aria-invalid={errors.nickname ? 'true' : undefined}
               aria-describedby={errors.nickname ? nicknameErrorId : undefined}
@@ -128,7 +130,7 @@ export function ProfileIdentityFields({
               onClick={() => onNicknameChange(suggestSafeNickname())}
             >
               <BulbIcon />
-              <span>Suggest a safe nickname</span>
+              <span>{t('onboard.profile.suggestBtn')}</span>
             </button>
           </div>
         </div>
@@ -140,7 +142,7 @@ export function ProfileIdentityFields({
         </span>
         <div className="pf-section-body">
           <label className="pf-field-label" htmlFor={emailId}>
-            Email address
+            {t('onboard.profile.emailLabel')}
           </label>
           {showDescriptions && (
             <p className="pf-field-hint">
@@ -160,7 +162,7 @@ export function ProfileIdentityFields({
               autoCapitalize="none"
               spellCheck={false}
               enterKeyHint="done"
-              placeholder="you@example.com"
+              placeholder={t('onboard.profile.emailPlaceholder')}
               value={email}
               aria-invalid={errors.email ? 'true' : undefined}
               aria-describedby={errors.email ? emailErrorId : undefined}
@@ -184,7 +186,7 @@ export function ProfileIdentityFields({
               checked={emailNotifications}
               onChange={(e) => onEmailNotificationsChange(e.target.checked)}
             />
-            <span>Notify me by email when new courses, lessons, or updates are available.</span>
+            <span>{t('onboard.profile.notifyOptIn')}</span>
           </label>
         </div>
       </div>
