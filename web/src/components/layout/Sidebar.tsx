@@ -164,13 +164,13 @@ function MenuIcon() {
 }
 
 const SURVIVOR_SIDEBAR_ITEMS: SidebarNavItem[] = [
-  { href: ROUTES.DASHBOARD, label: 'Home', icon: (active) => <HomeIcon filled={active} /> },
-  { href: ROUTES.HEALING, label: 'Healing Journey', matchPrefix: ROUTES.HEALING, icon: () => <LotusIcon /> },
-  { href: ROUTES.JOURNAL, label: 'Private Journal', matchPrefix: ROUTES.JOURNAL, icon: () => <JournalIcon /> },
-  { href: ROUTES.SUPPORT, label: 'Talk to someone', matchPrefix: ROUTES.SUPPORT, icon: () => <HeadsetIcon /> },
-  { href: ROUTES.COURSES, label: 'Build your future', matchPrefix: ROUTES.COURSES, icon: () => <OpenBookIcon /> },
-  { href: ROUTES.REPORTING, label: 'Report', matchPrefix: ROUTES.REPORTING, icon: () => <ReportIcon /> },
-  { href: ROUTES.SETTINGS, label: 'Privacy & Security', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
+  { href: ROUTES.DASHBOARD, labelKey: 'nav.home', icon: (active) => <HomeIcon filled={active} /> },
+  { href: ROUTES.HEALING, labelKey: 'nav.healing', matchPrefix: ROUTES.HEALING, icon: () => <LotusIcon /> },
+  { href: ROUTES.JOURNAL, labelKey: 'nav.journal', matchPrefix: ROUTES.JOURNAL, icon: () => <JournalIcon /> },
+  { href: ROUTES.SUPPORT, labelKey: 'nav.support', matchPrefix: ROUTES.SUPPORT, icon: () => <HeadsetIcon /> },
+  { href: ROUTES.COURSES, labelKey: 'nav.courses', matchPrefix: ROUTES.COURSES, icon: () => <OpenBookIcon /> },
+  { href: ROUTES.REPORTING, labelKey: 'nav.reporting', matchPrefix: ROUTES.REPORTING, icon: () => <ReportIcon /> },
+  { href: ROUTES.SETTINGS, labelKey: 'nav.settings', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
 ]
 
 const SUPPORTER_SIDEBAR_ITEMS: SidebarNavItem[] = [
