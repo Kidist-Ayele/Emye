@@ -1,0 +1,380 @@
+/* Scoped SeneBel botanical onboarding styles for Step 3: Profile Setup */
+.pf-stage {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px 88px;
+  background: #f6f4ed;
+  overflow: hidden;
+}
+
+.pf-bg-blob-left {
+  position: absolute;
+  left: -120px;
+  top: 28%;
+  width: 280px;
+  height: 360px;
+  border-radius: 50%;
+  background: rgba(223, 214, 200, 0.45);
+  pointer-events: none;
+}
+
+.pf-bg-blob-bottom {
+  position: absolute;
+  left: -80px;
+  bottom: -110px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: rgba(210, 218, 204, 0.55);
+  pointer-events: none;
+}
+
+.pf-bg-blob-right {
+  position: absolute;
+  right: -90px;
+  top: 10%;
+  width: 310px;
+  height: 410px;
+  border-radius: 54% 46% 52% 48%;
+  background: rgba(206, 215, 200, 0.55);
+  pointer-events: none;
+}
+
+.pf-leaf-tl {
+  position: absolute;
+  top: -12px;
+  left: -18px;
+  color: #365944;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.pf-leaf-bl {
+  position: absolute;
+  bottom: -18px;
+  left: -14px;
+  color: #365944;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.pf-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+}
+
+.pf-back-row {
+  margin-bottom: 12px;
+}
+
+.pf-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4e534e;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.pf-back-link:hover {
+  color: #123325;
+  background: rgba(220, 227, 217, 0.45);
+}
+
+.pf-card {
+  position: relative;
+  background: #fcfbf7;
+  border: 1px solid #e3ded3;
+  border-radius: 26px;
+  padding: 36px 40px 32px;
+  box-shadow: 0 20px 48px rgba(18, 51, 37, 0.08);
+  overflow: hidden;
+}
+
+.pf-card-ornament {
+  position: absolute;
+  top: -28px;
+  right: -24px;
+  width: 210px;
+  height: 185px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pf-card-wash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 170px;
+  height: 155px;
+  border-radius: 50% 42% 48% 58%;
+  background: rgba(220, 227, 217, 0.65);
+}
+
+.pf-card-sprig {
+  position: relative;
+  display: block;
+  margin-left: auto;
+  color: #2f513e;
+}
+
+.pf-card-heart {
+  position: absolute;
+  right: 26px;
+  top: 128px;
+  color: #c87a5b;
+}
+
+.pf-header {
+  position: relative;
+  z-index: 1;
+  max-width: 500px;
+  margin-bottom: 24px;
+}
+
+.pf-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #dce5da;
+  color: #123325;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.pf-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: #123325;
+  margin: 0 0 10px;
+}
+
+.pf-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #4e534e;
+}
+
+.pf-form {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pf-section-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: #f7f5ef;
+  border: 1px solid #e4dfd3;
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.pf-section-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #dce5da;
+  color: #123325;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pf-section-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-field-label {
+  font-family: var(--font-head);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #123325;
+  display: block;
+}
+
+.pf-field-hint {
+  font-size: 0.83rem;
+  line-height: 1.4;
+  color: #5c615c;
+  margin: -4px 0 2px;
+}
+
+.pf-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pf-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 42px 10px 14px;
+  border: 1.5px solid #d7d2c6;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1b201c;
+  font: inherit;
+  font-size: max(1rem, 0.95em);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pf-input::placeholder {
+  color: #828680;
+}
+
+.pf-input:focus {
+  border-color: #123325;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(18, 51, 37, 0.14);
+}
+
+.pf-input[aria-invalid='true'] {
+  border-color: #8b1e1e;
+}
+
+.pf-input-icon {
+  position: absolute;
+  right: 13px;
+  color: #466050;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pf-error {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #8b1e1e;
+}
+
+.pf-suggest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #123325;
+  background: transparent;
+  color: #123325;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.pf-suggest-btn:hover {
+  background: rgba(220, 227, 217, 0.55);
+}
+
+.pf-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #252b27;
+  padding-top: 2px;
+}
+
+.pf-checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #123325;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+@supports not (accent-color: #123325) {
+  .pf-checkbox {
+    border: 1.5px solid #123325;
+    border-radius: 4px;
+  }
+}
+
+.pf-submit-btn {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 4px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #123325;
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 80ms ease;
+}
+
+.pf-submit-btn:hover:not(:disabled) {
+  background: #0d271c;
+}
+
+.pf-submit-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.pf-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .pf-stage {
+    padding: 20px 14px 76px;
+  }
+
+  .pf-card {
+    padding: 26px 18px 22px;
+    border-radius: 20px;
+  }
+
+  .pf-section-card {
+    padding: 15px 14px;
+    gap: 12px;
+  }
+
+  .pf-section-icon {
+    width: 38px;
+    height: 38px;
+  }
+}

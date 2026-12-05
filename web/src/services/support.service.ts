@@ -96,6 +96,7 @@ export const supportService = {
     counsellorType: 'therapist' | 'religious'
     faithPath: FaithPath
     mode: 'chat' | 'audio'
+    nickname?: string
   }): Promise<Session> {
     return api<Session>('POST', '/api/sessions', input)
   },

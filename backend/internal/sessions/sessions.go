@@ -62,11 +62,23 @@ func (h *Handler) Register(mux *http.ServeMux) {
 }
 
 // Open creates a waiting session. Crisis uses it too.
-func Open(d *store.Data, survivorID, counsellorType, faithPath, mode, priority string) *store.Session {
+func Open(d *store.Data, survivorID, counsellorType, faithPath, mode, priority string, preferredNickname ...string) *store.Session {
+	alias := ""
+	if len(preferredNickname) > 0 {
+		alias = sanitizeNickname(preferredNickname[0])
+	}
+	if alias == "" {
+		if sv := d.Survivors[survivorID]; sv != nil {
+			alias = sanitizeNickname(sv.Nickname)
+		}
+	}
+	if alias == "" {
+		alias = nickname()
+	}
 	s := &store.Session{
 		ID:             ids.New(),
 		SurvivorID:     survivorID,
-		Nickname:       nickname(),
+		Nickname:       alias,
 		CounsellorType: counsellorType,
 		FaithPath:      faithPath,
 		Mode:           mode,
@@ -76,6 +88,15 @@ func Open(d *store.Data, survivorID, counsellorType, faithPath, mode, priority s
 	}
 	d.Sessions[s.ID] = s
 	return s
+}
+
+func sanitizeNickname(raw string) string {
+	clean := strings.Join(strings.Fields(raw), " ")
+	runes := []rune(clean)
+	if len(runes) > 32 {
+		clean = string(runes[:32])
+	}
+	return clean
 }
 
 // nickname gives her a random display name so the counsellor never sees a real one.
@@ -90,6 +111,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, sid string) {
 		CounsellorType string `json:"counsellorType"`
 		FaithPath      string `json:"faithPath"`
 		Mode           string `json:"mode"`
+		Nickname       string `json:"nickname"`
 	}
 	if !httpx.Decode(w, r, &in) {
 		return
@@ -112,7 +134,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, sid string) {
 	}
 	var out store.Session
 	_ = h.st.Update(func(d *store.Data) error {
-		out = *Open(d, sid, in.CounsellorType, in.FaithPath, in.Mode, "normal")
+		out = *Open(d, sid, in.CounsellorType, in.FaithPath, in.Mode, "normal", in.Nickname)
 		return nil
 	})
 	h.hub.Publish(StaffTopic, sse.Event{Type: "session.requested", Data: out})

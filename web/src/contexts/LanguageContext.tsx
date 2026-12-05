@@ -7,6 +7,7 @@ import { useLock } from './LockContext'
 
 const DEFAULT_PROFILE: UserProfile = {
   language: 'en',
+  emailNotifications: true,
   voice: false,
   reminders: true,
   onboarded: false,
