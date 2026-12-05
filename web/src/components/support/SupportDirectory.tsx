@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ROUTES } from '@/constants/routes'
@@ -10,7 +11,8 @@ import { supportService } from '@/services/support.service'
 import type { CounsellorProfile, Session } from '@/types/support.types'
 import type { FaithPath, Lang } from '@/types/user.types'
 import { PageContainer } from '@/components/layout'
-import { AlertBanner, Badge, Button, Card, Icon, LinkButton, Tabs } from '@/components/ui'
+import { AlertBanner, Button, Card, Icon, LinkButton, Tabs } from '@/components/ui'
+import './SupportDirectory.css'
 
 const LANG_FILTERS: { id: 'all' | Lang; label: string }[] = [
   { id: 'all', label: 'All languages' },
@@ -19,6 +21,135 @@ const LANG_FILTERS: { id: 'all' | Lang; label: string }[] = [
   { id: 'ti', label: 'ትግርኛ' },
   { id: 'en', label: 'English' },
 ]
+
+function VerifiedSealIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#174b38"
+        d="M12 2.2l2.5 1.8 3-.4 1.1 2.9 2.7 1.5-.6 3 1.2 2.8-2 2.3.1 3.1-3 .7-1.7 2.5-3-.8-2.9.8-1.7-2.5-3-.7.1-3.1-2-2.3 1.2-2.8-.6-3 2.7-1.5 1.1-2.9 3 .4L12 2.2z"
+      />
+      <path
+        d="M8.5 12.3l2.3 2.3 4.8-5"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('')
+}
+
+function ProviderCard({
+  counsellor,
+  busy,
+  onStartChat,
+  onStartCall,
+  onStartVideo,
+}: {
+  counsellor: CounsellorProfile
+  busy: boolean
+  onStartChat: () => void
+  onStartCall: () => void
+  onStartVideo: () => void
+}) {
+  const [imgFailed, setImgFailed] = useState(false)
+  const profileHref = `${ROUTES.SUPPORT}/${counsellor.id}`
+  const isAvailableNow = Boolean(counsellor.availableNow)
+
+  return (
+    <article className="support-provider-card" aria-label={counsellor.name}>
+      <div className="support-provider-top">
+        <Link href={profileHref} className="support-provider-avatar-wrap" aria-label={`View ${counsellor.name} profile`}>
+          {counsellor.avatar && !imgFailed ? (
+            <img
+              src={counsellor.avatar}
+              alt={counsellor.name}
+              className="support-provider-avatar"
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            <span aria-hidden="true">{getInitials(counsellor.name)}</span>
+          )}
+        </Link>
+
+        <div className="support-provider-info">
+          <div className="support-provider-heading">
+            <h2 className="support-provider-name">
+              <Link href={profileHref} className="support-provider-name-link">
+                {counsellor.name}
+              </Link>
+            </h2>
+            {(counsellor.verified ?? true) && (
+              <span className="support-provider-verified">
+                <VerifiedSealIcon />
+                <span>Verified</span>
+              </span>
+            )}
+          </div>
+
+          <p className="support-provider-role">{counsellor.roleLabel}</p>
+
+          <div className="support-provider-meta">
+            <p>Languages: {counsellor.languageLabels}</p>
+            <p>Areas: {counsellor.areas}</p>
+          </div>
+
+          <div className={`support-provider-avail ${isAvailableNow ? 'is-now' : 'is-later'}`}>
+            {isAvailableNow ? (
+              <span className="support-avail-dot" aria-hidden="true" />
+            ) : (
+              <Icon name="clock" size={14} />
+            )}
+            <span>Available: {counsellor.availability}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="support-provider-actions">
+        <button
+          type="button"
+          className="support-action-btn is-primary"
+          disabled={busy}
+          onClick={onStartChat}
+        >
+          <Icon name="chat" size={16} />
+          <span>Chat</span>
+        </button>
+
+        <button
+          type="button"
+          className="support-action-btn is-secondary"
+          disabled={busy}
+          onClick={onStartCall}
+        >
+          <Icon name="phone" size={16} />
+          <span>Call</span>
+        </button>
+
+        <button
+          type="button"
+          className="support-action-btn is-secondary"
+          disabled={busy}
+          onClick={onStartVideo}
+        >
+          <Icon name="video" size={16} />
+          <span>Video</span>
+        </button>
+      </div>
+    </article>
+  )
+}
 
 export function SupportDirectory() {
   const router = useRouter()
@@ -30,6 +161,7 @@ export function SupportDirectory() {
   const [langFilter, setLangFilter] = useState<'all' | Lang>('all')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [videoNotice, setVideoNotice] = useState<CounsellorProfile | null>(null)
   const [mySessions, setMySessions] = useState<Session[]>([])
 
   useEffect(() => {
@@ -50,6 +182,11 @@ export function SupportDirectory() {
 
   async function quickStart(counsellor: CounsellorProfile, mode: 'chat' | 'audio') {
     setError('')
+    setVideoNotice(null)
+    if (!online) {
+      setError('You need an internet connection to start a live session.')
+      return
+    }
     setBusy(true)
     try {
       const faithPath: FaithPath =
@@ -145,49 +282,41 @@ export function SupportDirectory() {
 
       {error && <AlertBanner tone="danger">{error}</AlertBanner>}
 
-      <div className="grid-3">
-        {filtered.map((c) => (
-          <Card key={c.id} className="stack">
-            <div className="row-between" style={{ gap: '0.5rem' }}>
-              <Badge tone="primary">
-                <Icon name="verified" size={14} />
-                <span>{c.category === 'therapist' ? 'Verified' : 'Spiritual'}</span>
-              </Badge>
-              <span className="muted" style={{ fontSize: '0.75rem' }}>
-                {c.roleLabel}
-              </span>
-            </div>
+      {videoNotice && (
+        <AlertBanner tone="info" title={`Connecting with ${videoNotice.name}`}>
+          Video sessions are not enabled yet to protect privacy and low-bandwidth connections. You can start an anonymous{' '}
+          <strong>Chat</strong> or <strong>Call</strong>, or{' '}
+          <Link href={`${ROUTES.SUPPORT}/${videoNotice.id}`} style={{ fontWeight: 700, textDecoration: 'underline' }}>
+            view profile &amp; booking options
+          </Link>
+          .
+        </AlertBanner>
+      )}
 
-            <div className="stack-sm" style={{ gap: 4 }}>
-              <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{c.name}</h2>
-              <p className="muted" style={{ fontSize: '0.875rem', margin: 0 }}>
-                <strong>Languages:</strong> {c.languageLabels}
-              </p>
-              <p className="muted" style={{ fontSize: '0.875rem', margin: 0 }}>
-                <strong>Focus:</strong> {c.focus}
-              </p>
-              <p style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--primary)', margin: 0 }}>
-                {c.availability}
-              </p>
-            </div>
-
-            <div className="row" style={{ gap: '0.5rem', marginTop: 'auto' }}>
-              <LinkButton href={`${ROUTES.SUPPORT}/${c.id}`} variant="secondary" size="sm">
-                <Icon name="calendar" size={15} />
-                <span>Profile &amp; book</span>
-              </LinkButton>
-              <Button size="sm" disabled={busy || !online} onClick={() => quickStart(c, 'chat')}>
-                <Icon name="chat" size={15} />
-                <span>Chat</span>
-              </Button>
-              <Button size="sm" variant="soft" disabled={busy || !online} onClick={() => quickStart(c, 'audio')}>
-                <Icon name="phone" size={15} />
-                <span>Audio</span>
-              </Button>
-            </div>
-          </Card>
-        ))}
-      </div>
+      {filtered.length === 0 ? (
+        <Card soft className="stack-sm">
+          <strong>No providers match this language filter</strong>
+          <p className="muted" style={{ margin: 0 }}>
+            Try selecting &ldquo;All languages&rdquo; or switching to &ldquo;All providers&rdquo;.
+          </p>
+        </Card>
+      ) : (
+        <div className="support-provider-grid">
+          {filtered.map((c) => (
+            <ProviderCard
+              key={c.id}
+              counsellor={c}
+              busy={busy}
+              onStartChat={() => quickStart(c, 'chat')}
+              onStartCall={() => quickStart(c, 'audio')}
+              onStartVideo={() => {
+                setError('')
+                setVideoNotice(c)
+              }}
+            />
+          ))}
+        </div>
+      )}
     </PageContainer>
   )
 }

@@ -8,10 +8,14 @@ export type CounsellorProfile = {
   roleLabel: string
   category: CounsellorType
   faithPath?: Exclude<FaithPath, 'neutral'>
+  avatar?: string
+  verified?: boolean
   languages: Lang[]
   languageLabels: string
   focus: string
+  areas: string
   availability: string
+  availableNow?: boolean
   slots: string[]
   confidentiality: string
 }

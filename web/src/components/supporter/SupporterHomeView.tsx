@@ -1,33 +1,55 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { ROUTES } from '@/constants/routes'
-import { useProfile } from '@/contexts/LanguageContext'
-import { useSupporterProgress } from '@/hooks/useSupporterProgress'
-import { supporterService } from '@/services/supporter.service'
-import { AlertBanner, Disclosure, Icon, Skeleton } from '@/components/ui'
-import './Supporter.css'
+import { SUPPORTER_GUIDES, type SupporterGuideId } from '@/data/supporterGuides'
+import './SupporterHomeView.css'
 
-const ROLE_CARDS = [
-  {
-    icon: 'heart' as const,
-    tone: 'sage',
-    title: 'Listen and believe',
-    body: 'A calm, believing first response is one of the strongest supports for healing.',
-  },
-  {
-    icon: 'shield' as const,
-    tone: 'rose',
-    title: 'Protect her privacy',
-    body: 'What she shares stays with you. You never need to tell anyone else her story.',
-  },
-  {
-    icon: 'users' as const,
-    tone: 'sand',
-    title: 'Support her choices',
-    body: 'Offer information and practical help. She decides about care and reporting.',
-  },
-]
+function ArrowRightIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+function GuideIcon({ id }: { id: SupporterGuideId }) {
+  switch (id) {
+    case 'listen':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" />
+          <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" />
+        </svg>
+      )
+    case 'avoid':
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      )
+    case 'care':
+      return (
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="7" width="18" height="13" rx="2" />
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M12 11v5M9.5 13.5h5" />
+        </svg>
+      )
+    case 'steady':
+      return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="5.5" r="2" fill="currentColor" stroke="none" />
+          <path d="M12 9.5v4.5" />
+          <path d="M8 12.5c1.2-1.5 2.5-2 4-2s2.8.5 4 2" />
+          <path d="M6.5 17.5c1.8-1 3.6-1.5 5.5-1.5s3.7.5 5.5 1.5" />
+          <path d="M8 19.5c1.5-.8 2.8-1 4-1s2.5.2 4 1" />
+        </svg>
+      )
+  }
+}
 
 function GuideIllustration() {
   return (
@@ -43,12 +65,7 @@ function GuideIllustration() {
 }
 
 export function SupporterHomeView() {
-  const modules = supporterService.getModules()
-  const faq = supporterService.getFaq()
-  const workflow = supporterService.getWorkflow()
-  const duties = supporterService.getResponsibilities()
-  const { progress, status } = useSupporterProgress()
-  const { profile } = useProfile()
+  const [heroImgFailed, setHeroImgFailed] = useState(false)
 
   const read = new Set(progress.readModuleIds)
   const readCount = modules.filter((m) => read.has(m.id)).length
@@ -57,205 +74,70 @@ export function SupporterHomeView() {
   const loading = status === 'loading'
 
   return (
-    <main id="main-content" className="ui-page sg-page" aria-labelledby="sg-title">
-      <section className="sg-hero">
-        <div className="sg-hero-text">
-          <p className="ui-eyebrow">{profile.nickname ? `Welcome, ${profile.nickname} · Supporter guide` : 'Supporter guide'}</p>
-          <h1 id="sg-title" tabIndex={-1}>
-            How to support someone you care about
+    <main id="main-content" className="supporter-page" aria-label="How to support someone you love">
+      <section className="supporter-hero" aria-label="How to support someone you love">
+        {!heroImgFailed && (
+          <img
+            src="/images/supporter/supporter-hero.jpg"
+            alt=""
+            aria-hidden="true"
+            className="supporter-hero-bg"
+            onError={() => setHeroImgFailed(true)}
+          />
+        )}
+
+        <div className="supporter-hero-copy">
+          <h1 className="supporter-hero-title" tabIndex={-1}>
+            How to support
+            <br />
+            someone you love
           </h1>
-          <p className="ui-lede">
-            For parents, partners, friends and community members. Four short modules on listening, what to avoid,
-            getting care and looking after yourself. They work offline and can be read aloud.
+
+          <p className="supporter-hero-sub">
+            Practical guidance for parents, friends, and community members. This app never contacts a survivor&apos;s family.
           </p>
-          <div className="sg-hero-actions">
-            <Link href={`${ROUTES.SUPPORTER}/${nextModule?.id ?? modules[0].id}`} className="ui-pill-btn">
-              {readCount === 0 ? 'Start with module 1' : nextModule ? `Continue: module ${nextModule.order}` : 'Review module 1'}
-              <Icon name="arrow-right" size={15} />
-            </Link>
-            <a href="#sg-faq" className="ui-pill-btn ui-pill-btn--quiet">
-              Common questions
-            </a>
-          </div>
-        </div>
-        <GuideIllustration />
-      </section>
 
-      <AlertBanner tone="privacy" title="This guide never asks about her">
-        It never collects her name or story, sends her messages, or contacts her family. Your reading progress stays on
-        this phone.
-      </AlertBanner>
-
-      <nav aria-label="On this page" className="sg-toc">
-        <a href="#sg-role">Your role</a>
-        <a href="#sg-modules">Modules</a>
-        <a href="#sg-duties">Do &amp; don&apos;t</a>
-        <a href="#sg-how">How it works</a>
-        <a href="#sg-faq">Questions</a>
-      </nav>
-
-      <section id="sg-role" className="ui-section sg-anchor" aria-labelledby="sg-role-title">
-        <div className="ui-section-head">
-          <div>
-            <h2 id="sg-role-title">Your role as a supporter</h2>
-            <p>You don&apos;t need to be an expert. Being steady and kind is what helps.</p>
-          </div>
-        </div>
-        <div className="sg-role-grid">
-          {ROLE_CARDS.map((c) => (
-            <article key={c.title} className={`sg-role-card sg-role-card--${c.tone}`}>
-              <span className="sg-role-icon">
-                <Icon name={c.icon} size={19} />
-              </span>
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-            </article>
-          ))}
+          <span className="supporter-hero-accent" aria-hidden="true" />
         </div>
       </section>
 
-      <section id="sg-modules" className="ui-section sg-anchor" aria-labelledby="sg-modules-title">
-        <div className="ui-section-head">
-          <div>
-            <h2 id="sg-modules-title">The four modules</h2>
-            <p>About five minutes each. Read them in order or pick what you need.</p>
-          </div>
-          <div className="sg-progress" aria-live="polite">
-            {loading ? (
-              <Skeleton width={160} height={14} />
-            ) : (
-              <>
-                <span className="sg-progress-text">
-                  {readCount} of {modules.length} read
-                </span>
-                <span
-                  className="ui-bar sg-progress-bar"
-                  role="progressbar"
-                  aria-label="Supporter guide progress"
-                  aria-valuenow={pct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <span style={{ width: `${pct}%` }} />
-                </span>
-              </>
-            )}
-          </div>
+      <section className="supporter-section" aria-label="Core Guidance">
+        <div className="supporter-section-head">
+          <h2 className="supporter-section-title">Core Guidance</h2>
+          <span className="supporter-section-count">{SUPPORTER_GUIDES.length} practical guides</span>
         </div>
-        <ol className="sg-modules" role="list">
-          {modules.map((m) => {
-            const isRead = read.has(m.id)
-            return (
-              <li key={m.id}>
-                <Link href={`${ROUTES.SUPPORTER}/${m.id}`} className={`sg-module-card ${isRead ? 'is-read' : ''}`}>
-                  <span className="sg-module-num" aria-hidden="true">
-                    {isRead ? <Icon name="check" size={16} /> : m.order}
-                  </span>
-                  <span className="sg-module-text">
-                    <span className="sg-module-title">
-                      <span className="visually-hidden">Module {m.order}: </span>
-                      {m.title}
-                    </span>
-                    <span className="sg-module-summary">{m.summary}</span>
-                    <span className="ui-meta-row">
-                      <span>
-                        <Icon name="clock" size={14} /> {m.minutes} min
-                      </span>
-                      <span>
-                        <Icon name="volume" size={14} /> Listen available
-                      </span>
-                      {isRead && <span className="sg-read-tag">Read</span>}
-                    </span>
-                  </span>
-                  <Icon name="chevron-right" size={18} className="sg-module-chevron" />
-                </Link>
-              </li>
-            )
-          })}
-        </ol>
-      </section>
 
-      <section id="sg-duties" className="ui-section sg-anchor" aria-labelledby="sg-duties-title">
-        <div className="ui-section-head">
-          <div>
-            <h2 id="sg-duties-title">What supporters do, and don&apos;t do</h2>
-            <p>Clear expectations protect her, and you.</p>
-          </div>
-        </div>
-        <div className="sg-duties">
-          <div className="ui-panel ui-panel--plain sg-duty sg-duty--do">
-            <h3>
-              <Icon name="check" size={17} /> Do
-            </h3>
-            <ul>
-              {duties.do.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="ui-panel ui-panel--plain sg-duty sg-duty--dont">
-            <h3>
-              <Icon name="close" size={17} /> Don&apos;t
-            </h3>
-            <ul>
-              {duties.dont.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="sg-how" className="ui-section sg-anchor" aria-labelledby="sg-how-title">
-        <div className="ui-section-head">
-          <div>
-            <h2 id="sg-how-title">How the supporter guide works</h2>
-            <p>What you can do in the app, step by step.</p>
-          </div>
-        </div>
-        <ol className="sg-steps" role="list">
-          {workflow.map((s, i) => (
-            <li key={s.id} className={`sg-step ${s.id === 'danger' ? 'sg-step--urgent' : ''}`}>
-              <span className="sg-step-num" aria-hidden="true">
-                {i + 1}
-              </span>
+        <div className="supporter-cards-grid">
+          {SUPPORTER_GUIDES.map((guide) => (
+            <Link
+              key={guide.id}
+              href={`${ROUTES.SUPPORTER}/${guide.id}`}
+              className="supporter-guide-card"
+              aria-label={`${guide.title} — ${guide.readTime}`}
+            >
               <div>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-                {s.href && (
-                  <Link href={s.href} className="ui-link">
-                    {s.linkLabel} <Icon name="arrow-right" size={14} />
-                  </Link>
-                )}
+                <div className="supporter-card-top">
+                  <span
+                    className={`supporter-card-icon ${guide.tone === 'blush' ? 'is-blush' : 'is-sage'}`}
+                    aria-hidden="true"
+                  >
+                    <GuideIcon id={guide.id} />
+                  </span>
+                  <span className="supporter-card-readtime">{guide.readTime}</span>
+                </div>
+
+                <h3 className="supporter-card-title">{guide.title}</h3>
+                <p className="supporter-card-summary">{guide.summary}</p>
+                <p className="supporter-card-desc">{guide.description}</p>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
 
-      <section id="sg-faq" className="ui-section sg-anchor" aria-labelledby="sg-faq-title">
-        <div className="ui-section-head">
-          <div>
-            <h2 id="sg-faq-title">Common questions</h2>
-          </div>
-        </div>
-        <div>
-          {faq.map((f) => (
-            <Disclosure key={f.id} summary={f.question}>
-              <p>{f.answer}</p>
-            </Disclosure>
+              <div className="supporter-card-footer">
+                <span>Read guide</span>
+                <ArrowRightIcon />
+              </div>
+            </Link>
           ))}
         </div>
-      </section>
-
-      <section className="sg-help" aria-labelledby="sg-help-title">
-        <div>
-          <h2 id="sg-help-title">Is someone in danger right now?</h2>
-          <p>Emergency and hotline contacts are on the Safety page, even offline.</p>
-        </div>
-        <Link href={ROUTES.SAFETY} className="ui-pill-btn sg-help-btn">
-          <Icon name="phone" size={16} /> Safety contacts
-        </Link>
       </section>
     </main>
   )
