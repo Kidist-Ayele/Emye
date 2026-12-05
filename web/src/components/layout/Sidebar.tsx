@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ROUTES } from '@/constants/routes'
-import { useProfile } from '@/contexts/LanguageContext'
+import { useProfile, useTranslation } from '@/contexts/LanguageContext'
 import { useLock } from '@/contexts/LockContext'
 import { speakText, stopSpeaking } from '@/hooks/useAudio'
+import type { TranslationKey } from '@/lib/i18n'
 import { Icon } from '@/components/ui/Icon'
 import { LanguageSelector } from '@/components/shared/LanguageSelector'
 import { SeneBelMark } from '@/components/shared/Logo'
@@ -21,7 +22,7 @@ export type TopbarConfig = {
 
 type SidebarNavItem = {
   href: string
-  label: string
+  labelKey: TranslationKey
   matchPrefix?: string
   icon: (active: boolean) => ReactNode
 }
@@ -153,18 +154,18 @@ function MenuIcon() {
 }
 
 const SURVIVOR_SIDEBAR_ITEMS: SidebarNavItem[] = [
-  { href: ROUTES.DASHBOARD, label: 'Home', icon: (active) => <HomeIcon filled={active} /> },
-  { href: ROUTES.HEALING, label: 'Healing Journey', matchPrefix: ROUTES.HEALING, icon: () => <LotusIcon /> },
-  { href: ROUTES.JOURNAL, label: 'Private Journal', matchPrefix: ROUTES.JOURNAL, icon: () => <JournalIcon /> },
-  { href: ROUTES.SUPPORT, label: 'Talk to someone', matchPrefix: ROUTES.SUPPORT, icon: () => <HeadsetIcon /> },
-  { href: ROUTES.COURSES, label: 'Build your future', matchPrefix: ROUTES.COURSES, icon: () => <OpenBookIcon /> },
-  { href: ROUTES.SETTINGS, label: 'Privacy & Security', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
+  { href: ROUTES.DASHBOARD, labelKey: 'nav.home', icon: (active) => <HomeIcon filled={active} /> },
+  { href: ROUTES.HEALING, labelKey: 'nav.healing', matchPrefix: ROUTES.HEALING, icon: () => <LotusIcon /> },
+  { href: ROUTES.JOURNAL, labelKey: 'nav.journal', matchPrefix: ROUTES.JOURNAL, icon: () => <JournalIcon /> },
+  { href: ROUTES.SUPPORT, labelKey: 'nav.support', matchPrefix: ROUTES.SUPPORT, icon: () => <HeadsetIcon /> },
+  { href: ROUTES.COURSES, labelKey: 'nav.courses', matchPrefix: ROUTES.COURSES, icon: () => <OpenBookIcon /> },
+  { href: ROUTES.SETTINGS, labelKey: 'nav.settings', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
 ]
 
 const SUPPORTER_SIDEBAR_ITEMS: SidebarNavItem[] = [
-  { href: ROUTES.SUPPORTER, label: 'Supporter guide', matchPrefix: ROUTES.SUPPORTER, icon: () => <OpenBookIcon /> },
-  { href: ROUTES.SAFETY, label: 'Safety', matchPrefix: ROUTES.SAFETY, icon: () => <ShieldIcon /> },
-  { href: ROUTES.SETTINGS, label: 'Privacy & Security', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
+  { href: ROUTES.SUPPORTER, labelKey: 'nav.supporter', matchPrefix: ROUTES.SUPPORTER, icon: () => <OpenBookIcon /> },
+  { href: ROUTES.SAFETY, labelKey: 'nav.safety', matchPrefix: ROUTES.SAFETY, icon: () => <ShieldIcon /> },
+  { href: ROUTES.SETTINGS, labelKey: 'nav.settings', matchPrefix: ROUTES.SETTINGS, icon: () => <SettingsIcon /> },
 ]
 
 function isSidebarItemActive(pathname: string, item: SidebarNavItem): boolean {
@@ -173,55 +174,55 @@ function isSidebarItemActive(pathname: string, item: SidebarNavItem): boolean {
   return false
 }
 
-function getDefaultTopbar(pathname: string): TopbarConfig {
-  if (pathname === ROUTES.DASHBOARD) return { title: 'Home', showBell: true }
+function getDefaultTopbar(pathname: string, t: (key: TranslationKey) => string): TopbarConfig {
+  if (pathname === ROUTES.DASHBOARD) return { title: t('nav.home'), showBell: true }
   if (pathname.startsWith(ROUTES.HEALING)) {
     return {
-      title: 'Healing Journey',
+      title: t('nav.healing'),
       backHref: ROUTES.DASHBOARD,
       showBell: true,
     }
   }
   if (pathname.startsWith(`${ROUTES.JOURNAL}/`)) {
-    return { title: 'Private Journal', backHref: ROUTES.JOURNAL, showBell: true }
+    return { title: t('nav.journal'), backHref: ROUTES.JOURNAL, showBell: true }
   }
   if (pathname === ROUTES.JOURNAL) {
-    return { title: 'Private Journal', backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: t('nav.journal'), backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(`${ROUTES.SUPPORT}/`)) {
-    return { title: 'Talk to someone', backHref: ROUTES.SUPPORT, showBell: true }
+    return { title: t('nav.support'), backHref: ROUTES.SUPPORT, showBell: true }
   }
   if (pathname === ROUTES.SUPPORT) {
-    return { title: 'Talk to someone', backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: t('nav.support'), backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(`${ROUTES.COURSES}/`)) {
-    return { title: 'Build your future', backHref: ROUTES.COURSES, showBell: true }
+    return { title: t('nav.courses'), backHref: ROUTES.COURSES, showBell: true }
   }
   if (pathname === ROUTES.COURSES) {
-    return { title: 'Build your future', backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: t('nav.courses'), backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(ROUTES.SETTINGS)) {
-    return { title: 'Privacy & Security', backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: t('nav.settings'), backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(ROUTES.URGENT_CARE)) {
-    return { title: 'Urgent care', backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: t('nav.urgentCare'), backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(`${ROUTES.REPORTING}/`)) {
-    return { title: 'Reporting & referrals', backHref: ROUTES.REPORTING, showBell: true }
+    return { title: t('nav.reporting'), backHref: ROUTES.REPORTING, showBell: true }
   }
   if (pathname === ROUTES.REPORTING) {
-    return { title: 'Reporting & referrals', backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: t('nav.reporting'), backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(ROUTES.SAFETY)) {
-    return { title: 'Safety', backHref: ROUTES.DASHBOARD, showBell: true }
+    return { title: t('nav.safety'), backHref: ROUTES.DASHBOARD, showBell: true }
   }
   if (pathname.startsWith(`${ROUTES.SUPPORTER}/`)) {
-    return { title: 'Supporter guide', backHref: ROUTES.SUPPORTER, showBell: true }
+    return { title: t('nav.supporter'), backHref: ROUTES.SUPPORTER, showBell: true }
   }
   if (pathname === ROUTES.SUPPORTER) {
-    return { title: 'Supporter guide', showBell: true }
+    return { title: t('nav.supporter'), showBell: true }
   }
-  return { title: 'Home', showBell: true }
+  return { title: t('nav.home'), showBell: true }
 }
 
 export function Sidebar({
@@ -233,6 +234,7 @@ export function Sidebar({
 }) {
   const pathname = usePathname()
   const { profile } = useProfile()
+  const { t } = useTranslation()
   const { lock } = useLock()
 
   const isSupporter = profile.door === 'supporter'
@@ -254,7 +256,7 @@ export function Sidebar({
           </span>
           <span>
             <span className="sb-brand-title">ኀላዊ</span>
-            <span className="sb-brand-sub">Heal • Grow • Thrive</span>
+            <span className="sb-brand-sub">{t('brand.tagline')}</span>
           </span>
         </Link>
 
@@ -270,7 +272,7 @@ export function Sidebar({
                 onClick={onClose}
               >
                 {item.icon(active)}
-                <span>{item.label}</span>
+                <span>{t(item.labelKey)}</span>
               </Link>
             )
           })}
@@ -280,11 +282,11 @@ export function Sidebar({
       <div className="sb-sidebar-actions">
         <Link href={ROUTES.SAFETY} className="sb-crisis-btn" onClick={onClose}>
           <ShieldIcon />
-          <span>I&apos;m not safe right now</span>
+          <span>{t('shell.crisis')}</span>
         </Link>
         <button type="button" className="sb-exit-btn" onClick={handleQuickExit}>
           <ExitIcon />
-          <span>Quick Exit</span>
+          <span>{t('shell.quickExit')}</span>
         </button>
       </div>
 
@@ -310,12 +312,13 @@ export function Sidebar({
 export function PlatformShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { profile } = useProfile()
+  const { t } = useTranslation()
   const { lock } = useLock()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [listening, setListening] = useState(false)
   const [customTopbar, setCustomTopbar] = useState<TopbarConfig | null>(null)
 
-  const defaults = getDefaultTopbar(pathname)
+  const defaults = getDefaultTopbar(pathname, t)
   const topbar: TopbarConfig = { ...defaults, ...customTopbar }
   const progressPct = topbar.progress
     ? Math.min(100, Math.round((topbar.progress.current / topbar.progress.total) * 100))
@@ -423,29 +426,26 @@ export function PlatformShell({ children }: { children: ReactNode }) {
                 aria-label={listening ? 'Stop reading page aloud' : 'Listen to this page'}
               >
                 <Icon name={listening ? 'stop' : 'volume'} size={18} />
-                <span className="hide-sm">{listening ? 'Stop' : 'Listen'}</span>
+                <span className="hide-sm">{listening ? t('shell.stop') : t('shell.listen')}</span>
               </button>
 
               {topbar.showBell !== false && (
                 <Link
                   href={ROUTES.SETTINGS}
                   className="sb-icon-circle"
-                  aria-label="Reminders and notifications"
-                  title="Reminders & notifications"
+                  aria-label={t('shell.reminders')}
+                  title={t('shell.reminders')}
                 >
                   <BellIcon />
                 </Link>
               )}
               <Link
                 href={ROUTES.SETTINGS}
-                className="sb-profile-pill"
-                aria-label="Profile and privacy settings"
-                title={profile.nickname ? `${profile.nickname} · Profile & Settings` : 'Profile & Settings'}
+                className="sb-avatar"
+                aria-label={t('shell.profileSettings')}
+                title={t('shell.profileSettings')}
               >
-                <span className="sb-avatar">
-                  {profile.nickname?.trim().charAt(0).toUpperCase() || 'A'}
-                </span>
-                {profile.nickname && <span className="sb-profile-name hide-sm">{profile.nickname}</span>}
+                {profile.nickname?.trim().charAt(0).toUpperCase() || 'A'}
               </Link>
             </div>
           </header>
@@ -456,11 +456,11 @@ export function PlatformShell({ children }: { children: ReactNode }) {
         <div className="sb-mobile-bar" aria-label="Safety shortcuts">
           <Link href={ROUTES.SAFETY} className="sb-crisis-btn">
             <ShieldIcon />
-            <span>I&apos;m not safe right now</span>
+            <span>{t('shell.crisis')}</span>
           </Link>
           <button type="button" className="sb-exit-btn" onClick={handleQuickExit} style={{ width: 'auto' }}>
             <ExitIcon />
-            <span>Quick Exit</span>
+            <span>{t('shell.quickExit')}</span>
           </button>
         </div>
       </div>

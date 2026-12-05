@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { LANGUAGES } from '@/constants/languages'
 import { ROUTES } from '@/constants/routes'
-import { useProfile } from '@/contexts/LanguageContext'
+import { useProfile, useTranslation } from '@/contexts/LanguageContext'
 import { validateProfileIdentity } from '@/lib/validations'
 import { authService } from '@/services/auth.service'
 import type { Lang } from '@/types/user.types'
@@ -14,6 +14,7 @@ import { AlertBanner, Button, Card, LinkButton, Select } from '@/components/ui'
 
 export function SettingsView() {
   const { profile, update } = useProfile()
+  const { t } = useTranslation()
   const [nickname, setNickname] = useState(profile.nickname ?? '')
   const [email, setEmail] = useState(profile.email ?? '')
   const [emailNotifications, setEmailNotifications] = useState(profile.emailNotifications ?? true)
@@ -52,15 +53,15 @@ export function SettingsView() {
     <PageContainer
       narrow
       backTo={ROUTES.DASHBOARD}
-      backLabel="Back to dashboard"
-      eyebrow="Profile & Accessibility"
-      title="Settings"
-      subtitle="Manage your nickname, email notifications, voice mode, language preferences, and healing path."
+      backLabel={t('settings.back')}
+      eyebrow={t('settings.eyebrow')}
+      title={t('settings.title')}
+      subtitle={t('settings.sub')}
       listenText="Profile and accessibility settings. Update your nickname, notification email, voice mode, language, or healing path."
     >
       <Card>
         <form className="stack" onSubmit={saveProfile} noValidate>
-          <h2>Profile &amp; email notifications</h2>
+          <h2>{t('settings.profileTitle')}</h2>
           <ProfileIdentityFields
             nickname={nickname}
             email={email}
@@ -81,27 +82,27 @@ export function SettingsView() {
               setSaved(false)
             }}
           />
-          {saved && <AlertBanner tone="info">Profile and email notification settings saved.</AlertBanner>}
+          {saved && <AlertBanner tone="info">{t('settings.profileSaved')}</AlertBanner>}
           <div>
             <Button type="submit" size="sm">
-              Save profile
+              {t('settings.saveProfile')}
             </Button>
           </div>
         </form>
       </Card>
 
       <Card className="stack">
-        <h2>Voice &amp; screen reader accessibility</h2>
+        <h2>{t('settings.voiceTitle')}</h2>
         <p className="muted" style={{ fontSize: '0.875rem' }}>
-          When voice mode is on, new screens are announced aloud and every control includes spoken-friendly labels.
+          {t('settings.voiceDesc')}
         </p>
         <VoiceToggle />
       </Card>
 
       <Card className="stack">
         <Select
-          label="Language"
-          hint="Available in English, አማርኛ, Afaan Oromoo, and ትግርኛ."
+          label={t('settings.langLabel')}
+          hint={t('settings.langHint')}
           value={profile.language}
           onChange={(e) => update({ language: e.target.value as Lang })}
         >
@@ -113,19 +114,19 @@ export function SettingsView() {
         </Select>
       </Card>
 
-      <Card to={ROUTES.ONBOARDING.PATH} label="Change healing path">
-        <strong style={{ display: 'block', marginBottom: 4 }}>Change healing path</strong>
+      <Card to={ROUTES.ONBOARDING.PATH} label={t('settings.pathTitle')}>
+        <strong style={{ display: 'block', marginBottom: 4 }}>{t('settings.pathTitle')}</strong>
         <span className="muted" style={{ fontSize: '0.875rem' }}>
-          Current: {profile.faithPath ?? 'Not selected'}
+          {t('settings.pathCurrent', { path: profile.faithPath ?? t('settings.pathUnset') })}
         </span>
       </Card>
 
-      <AlertBanner tone="privacy" title="Disguise & zero-trace protection">
-        Your app icon and browser tab always show “Notes”. The app locks automatically after 1 minute in the background, or immediately when you tap Quick exit.
+      <AlertBanner tone="privacy" title={t('settings.disguiseTitle')}>
+        {t('settings.disguiseDesc')}
       </AlertBanner>
 
       <LinkButton href={ROUTES.DASHBOARD} variant="secondary" block>
-        Return to dashboard
+        {t('settings.returnDash')}
       </LinkButton>
     </PageContainer>
   )
