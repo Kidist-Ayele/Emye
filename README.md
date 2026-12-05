@@ -7,14 +7,14 @@ Healing-first app for survivors of sexual violence (Biruh-Enat Women's Tech Inno
 
 | Folder | What it is | Stack | Who |
 |---|---|---|---|
-| `web/` | The survivor app, an installable **PWA** (works offline) | React 19 + TypeScript + Vite + vite-plugin-pwa | Feature owners |
+| `web/` | The survivor app, an installable **PWA** (works offline) | Next.js 16 (static export) + React 19 + TypeScript | Feature owners |
 | `console/` | Staff web console: counsellors, religious leaders, mock one-stop centre inbox | React + TypeScript + Vite | Console owner(s) |
-| `backend/` | API + live updates, serves both apps in the demo | **Go 1.23+, standard library only** | Backend owner |
+| `backend/` | API + live updates (can also serve both apps) | **Go 1.25+**, standard library + PostgreSQL driver | Backend owner |
 
 ## Run it (3 terminals)
 
 ```bash
-# 1. API on :8080 (demo accounts are seeded on first start)
+# 1. API on :8080 (demo accounts are seeded on first start; in-memory dev store, no database needed)
 cd backend && go run ./cmd/server
 
 # 2. Survivor PWA on http://localhost:5173
@@ -24,9 +24,9 @@ cd web && npm install && npm run dev
 cd console && npm install && npm run dev
 ```
 
-Both Vite dev servers forward `/api` to the Go server, so there is no CORS setup.
+Both dev servers forward `/api` to the Go server, so local development needs no CORS setup.
 
-**Demo staff accounts** (password `mela-demo`): `therapist1`, `orthodox1`, `muslim1`, `protestant1`, `catholic1`, `onestop1` (partner inbox).
+**Demo staff accounts** (local development password `mela-demo`; production requires its own `MELA_DEMO_PASSWORD`): `therapist1`, `orthodox1`, `muslim1`, `protestant1`, `catholic1`, `onestop1` (partner inbox).
 
 ## Demo build: one binary, one address
 
@@ -36,7 +36,11 @@ go build -o mela ./cmd/server
 ./mela -web ../web/dist -console ../console/dist      # PWA at /, console at /console/
 ```
 
-A PWA only installs and works offline over **HTTPS** (localhost is the exception). Deploy the binary on any host that gives you HTTPS. For the pilot, the plan is an Ethiopian data centre (data protection law 1321/2024).
+A PWA only installs and works offline over **HTTPS** (localhost is the exception). For the pilot, the plan is an Ethiopian data centre (data protection law 1321/2024).
+
+## Hosted deployment
+
+PWA on Vercel, API + PostgreSQL on Render: see [docs/deploy-render.md](docs/deploy-render.md) and [docs/database.md](docs/database.md).
 
 ## Where things live
 
@@ -45,11 +49,13 @@ mela/
 ├── README.md                ← you are here
 ├── docs/
 │   ├── API.md               ← every endpoint (the contract between web, console and backend)
+│   ├── database.md          ← PostgreSQL schema, migrations, JSON import
+│   ├── deploy-render.md     ← Render (API) + Vercel (PWA) deployment
 │   └── CONVENTIONS.md       ← folder rules, git workflow, privacy rules
 ├── backend/
-│   ├── cmd/server/main.go   ← wiring: routes, static files, shutdown
+│   ├── cmd/server/main.go   ← startup: config, store, seed, HTTP server (routes in internal/app)
 │   └── internal/
-│       ├── platform/        ← httpx (JSON, logging), store (data), sse (live events), ids
+│       ├── platform/        ← httpx (JSON, logging, CORS), store (memory + postgres), sse, ratelimit, ids
 │       ├── auth/            ← anonymous survivor tokens, staff login, role checks
 │       ├── sessions/        ← talk to someone (chat + audio signalling)
 │       ├── crisis/          ← "I'm not safe right now" alerts + 24 h follow-up

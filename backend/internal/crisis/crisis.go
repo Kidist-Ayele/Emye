@@ -7,8 +7,11 @@
 package crisis
 
 import (
+	"cmp"
+	"errors"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"mela/internal/auth"
@@ -24,15 +27,17 @@ const FollowUpWithin = 24 * time.Hour
 
 // Handler serves crisis routes.
 type Handler struct {
-	st   *store.Store
+	st   store.Store
 	hub  *sse.Hub
 	auth *auth.Auth
 }
 
 // New makes a Handler.
-func New(st *store.Store, hub *sse.Hub, a *auth.Auth) *Handler {
+func New(st store.Store, hub *sse.Hub, a *auth.Auth) *Handler {
 	return &Handler{st: st, hub: hub, auth: a}
 }
+
+var errNotHers = errors.New("alert belongs to someone else")
 
 // Register adds the routes.
 func (h *Handler) Register(mux *http.ServeMux) {
@@ -45,42 +50,41 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/staff/crisis/{id}/followed-up", c(h.followedUp))
 }
 
-func therapistOnline(d *store.Data) bool {
-	for _, s := range d.Staff {
-		if s.Role == store.RoleTherapist && s.Online {
-			return true
-		}
-	}
-	return false
-}
-
 // status is public so the button can say "a counsellor is online" before she signs in.
 func (h *Handler) status(w http.ResponseWriter, r *http.Request) {
-	var online bool
-	_ = h.st.Read(func(d *store.Data) error { online = therapistOnline(d); return nil })
+	online, err := h.st.TherapistOnline(r.Context())
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
 	httpx.JSON(w, http.StatusOK, map[string]bool{"counsellorOnline": online})
 }
 
 func (h *Handler) raise(w http.ResponseWriter, r *http.Request, sid string) {
-	now := time.Now().UTC()
-	var (
-		alert   store.CrisisAlert
-		session *store.Session
-		online  bool
-	)
-	_ = h.st.Update(func(d *store.Data) error {
-		online = therapistOnline(d)
-		a := &store.CrisisAlert{ID: ids.New(), SurvivorID: sid, CreatedAt: now, FollowUpDue: now.Add(FollowUpWithin)}
-		if online {
-			s := sessions.Open(d, sid, store.RoleTherapist, "neutral", "chat", "crisis")
-			a.SessionID = s.ID
-			cp := *s
-			session = &cp
+	ctx := r.Context()
+	online, err := h.st.TherapistOnline(ctx)
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
+	now := store.Now()
+	alert := store.CrisisAlert{ID: ids.New(), SurvivorID: sid, CreatedAt: now, FollowUpDue: now.Add(FollowUpWithin)}
+	var session *store.Session
+	if online {
+		survivor, err := h.st.GetSurvivor(ctx, sid)
+		if err != nil {
+			httpx.Internal(w, r, err)
+			return
 		}
-		d.CrisisAlerts[a.ID] = a
-		alert = *a
-		return nil
-	})
+		s := sessions.NewSession(survivor, store.RoleTherapist, "neutral", "chat", "crisis", "")
+		alert.SessionID = s.ID
+		session = &s
+	}
+	// The alert and its session are stored together, or not at all.
+	if err := h.st.CreateCrisis(ctx, alert, session); err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
 	h.hub.Publish(sessions.StaffTopic, sse.Event{Type: "crisis.alert", Data: alert})
 	if session != nil {
 		h.hub.Publish(sessions.StaffTopic, sse.Event{Type: "session.requested", Data: *session})
@@ -93,30 +97,31 @@ func (h *Handler) raise(w http.ResponseWriter, r *http.Request, sid string) {
 }
 
 func (h *Handler) safe(w http.ResponseWriter, r *http.Request, sid string) {
-	err := h.st.Update(func(d *store.Data) error {
-		a := d.CrisisAlerts[r.PathValue("id")]
-		if a == nil || a.SurvivorID != sid {
-			return store.ErrNotFound
+	_, err := h.st.UpdateCrisisAlert(r.Context(), r.PathValue("id"), func(a *store.CrisisAlert) error {
+		if a.SurvivorID != sid {
+			return errNotHers
 		}
-		now := time.Now().UTC()
+		now := store.Now()
 		a.MarkedSafeAt = &now
 		return nil
 	})
-	if err != nil {
+	if errors.Is(err, store.ErrNotFound) || errors.Is(err, errNotHers) {
 		httpx.Error(w, http.StatusNotFound, "not found")
+		return
+	}
+	if err != nil {
+		httpx.Internal(w, r, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request, st store.Staff) {
-	out := []store.CrisisAlert{}
-	_ = h.st.Read(func(d *store.Data) error {
-		for _, a := range d.CrisisAlerts {
-			out = append(out, *a)
-		}
-		return nil
-	})
+	out, err := h.st.ListCrisisAlerts(r.Context())
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
 	// open follow-ups first, soonest due first
 	slices.SortFunc(out, func(a, b store.CrisisAlert) int {
 		if (a.FollowedUpAt == nil) != (b.FollowedUpAt == nil) {
@@ -125,25 +130,23 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request, st store.Staff) {
 			}
 			return 1
 		}
-		return a.FollowUpDue.Compare(b.FollowUpDue)
+		return cmp.Or(a.FollowUpDue.Compare(b.FollowUpDue), strings.Compare(a.ID, b.ID))
 	})
 	httpx.JSON(w, http.StatusOK, out)
 }
 
 func (h *Handler) followedUp(w http.ResponseWriter, r *http.Request, st store.Staff) {
-	var out store.CrisisAlert
-	err := h.st.Update(func(d *store.Data) error {
-		a := d.CrisisAlerts[r.PathValue("id")]
-		if a == nil {
-			return store.ErrNotFound
-		}
-		now := time.Now().UTC()
+	out, err := h.st.UpdateCrisisAlert(r.Context(), r.PathValue("id"), func(a *store.CrisisAlert) error {
+		now := store.Now()
 		a.FollowedUpAt = &now
-		out = *a
 		return nil
 	})
-	if err != nil {
+	if errors.Is(err, store.ErrNotFound) {
 		httpx.Error(w, http.StatusNotFound, "not found")
+		return
+	}
+	if err != nil {
+		httpx.Internal(w, r, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, out)

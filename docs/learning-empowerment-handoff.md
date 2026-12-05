@@ -2,6 +2,8 @@
 
 Status: frontend only (branch `feature/learning-empowerment-frontend`). **No Go code, endpoints or schemas exist for anything below.** This file lists what the Go phase would need if the team decides to move any of this data to the server.
 
+**Decision (5 Dec 2026): keep it bundled.** The backend phase (`feature/backend-audit-and-api-completion`) did not build any of the candidate endpoints below. Courses, lessons and the supporter guide stay in the PWA, and progress stays encrypted on the phone. Revisit only if the team decides on opt-in sync.
+
 ## Where the data lives today
 
 | Data | Source today | File |

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -38,10 +39,22 @@ func Decode(w http.ResponseWriter, r *http.Request, v any) bool {
 			Error(w, http.StatusRequestEntityTooLarge, "body too large")
 			return false
 		}
-		Error(w, http.StatusBadRequest, "invalid JSON: "+err.Error())
+		// The decoder's message names Go types and fields; keep it out of the response.
+		Error(w, http.StatusBadRequest, "invalid JSON body")
+		return false
+	}
+	if dec.More() {
+		Error(w, http.StatusBadRequest, "invalid JSON body")
 		return false
 	}
 	return true
+}
+
+// Internal logs err (never the request body) and sends a generic 500.
+// Use it for unexpected failures such as a database error, so clients never see internals.
+func Internal(w http.ResponseWriter, r *http.Request, err error) {
+	log.Printf("internal error on %s: %v", r.Pattern, err)
+	Error(w, http.StatusInternalServerError, "internal error")
 }
 
 type statusWriter struct {
@@ -71,6 +84,9 @@ func Log(next http.Handler) http.Handler {
 		route := r.Pattern // e.g. "POST /api/sessions/{id}/messages": ids never reach the log
 		if route == "" {
 			route = r.Method + " (static)"
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				route = r.Method + " /api (no route: CORS preflight or unknown)"
+			}
 		}
 		log.Printf("%s %d %s", route, sw.status, time.Since(start).Round(time.Millisecond))
 	})

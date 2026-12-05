@@ -15,6 +15,19 @@ export class Offline extends Error {
   }
 }
 
+/**
+ * Base URL of the Go API, without a trailing slash, from NEXT_PUBLIC_API_URL at build time
+ * (for example the Render service URL when the PWA is deployed on Vercel).
+ * Empty means same origin: `next dev` proxies /api to the local Go server, and the Go
+ * server can also serve the built PWA itself.
+ */
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/+$/, '')
+
+/** Absolute URL for an API path such as "/api/services". */
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path}`
+}
+
 let tokenPromise: Promise<string> | null = null
 on('app.locked', () => {
   tokenPromise = null
@@ -40,7 +53,7 @@ async function raw<T>(method: string, path: string, body?: unknown, auth?: strin
   if (typeof navigator !== 'undefined' && !navigator.onLine) throw new Offline()
   let res: Response
   try {
-    res = await fetch(path, {
+    res = await fetch(apiUrl(path), {
       method,
       headers: {
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -69,7 +82,7 @@ export async function events(
   onEvent: (type: string, data: unknown) => void,
   types: string[],
 ): Promise<() => void> {
-  const es = new EventSource(`${path}?token=${encodeURIComponent(await token())}`)
+  const es = new EventSource(`${apiUrl(path)}?token=${encodeURIComponent(await token())}`)
   for (const type of types) {
     es.addEventListener(type, (e) => onEvent(type, JSON.parse((e as MessageEvent).data)))
   }

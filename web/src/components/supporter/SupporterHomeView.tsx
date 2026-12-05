@@ -67,12 +67,6 @@ function GuideIllustration() {
 export function SupporterHomeView() {
   const [heroImgFailed, setHeroImgFailed] = useState(false)
 
-  const read = new Set(progress.readModuleIds)
-  const readCount = modules.filter((m) => read.has(m.id)).length
-  const pct = Math.round((readCount / modules.length) * 100)
-  const nextModule = modules.find((m) => !read.has(m.id))
-  const loading = status === 'loading'
-
   return (
     <main id="main-content" className="supporter-page" aria-label="How to support someone you love">
       <section className="supporter-hero" aria-label="How to support someone you love">
