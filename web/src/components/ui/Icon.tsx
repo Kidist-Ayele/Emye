@@ -22,7 +22,6 @@ export type IconName =
   | 'journal'
   | 'book'
   | 'video'
-  | 'book'
   | 'clock'
   | 'award'
   | 'layers'
@@ -206,13 +205,6 @@ export function Icon({ name, size = 20, className = '', ...rest }: IconProps) {
         <svg {...common}>
           <rect x="2.5" y="6" width="13.5" height="12" rx="2" />
           <path d="M16 10l5-3v10l-5-3z" />
-        </svg>
-      )
-    case 'book':
-      return (
-        <svg {...common}>
-          <path d="M12 6.5c-2-1.4-4.5-1.8-7.5-1.5v12.5c3-.3 5.5.1 7.5 1.5 2-1.4 4.5-1.8 7.5-1.5V5c-3-.3-5.5.1-7.5 1.5Z" />
-          <path d="M12 6.5V19" />
         </svg>
       )
     case 'clock':
