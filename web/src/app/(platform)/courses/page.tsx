@@ -1,5 +1,5 @@
-import { CoursesListView } from '@/components/courses/CoursesListView'
+import { LearningDashboard } from '@/components/courses/LearningDashboard'
 
 export default function CoursesPage() {
-  return <CoursesListView />
+  return <LearningDashboard />
 }
