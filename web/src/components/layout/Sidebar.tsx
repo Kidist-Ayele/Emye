@@ -438,11 +438,14 @@ export function PlatformShell({ children }: { children: ReactNode }) {
               )}
               <Link
                 href={ROUTES.SETTINGS}
-                className="sb-avatar"
-                aria-label="Account and privacy settings"
-                title="Privacy & Security"
+                className="sb-profile-pill"
+                aria-label="Profile and privacy settings"
+                title={profile.nickname ? `${profile.nickname} · Profile & Settings` : 'Profile & Settings'}
               >
-                A
+                <span className="sb-avatar">
+                  {profile.nickname?.trim().charAt(0).toUpperCase() || 'A'}
+                </span>
+                {profile.nickname && <span className="sb-profile-name hide-sm">{profile.nickname}</span>}
               </Link>
             </div>
           </header>

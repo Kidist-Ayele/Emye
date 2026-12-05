@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ROUTES } from '@/constants/routes'
+import { useProfile } from '@/contexts/LanguageContext'
 import { Offline } from '@/services/api'
 import { supportService } from '@/services/support.service'
 import type { Message, Session } from '@/types/support.types'
@@ -13,6 +14,7 @@ import { AlertBanner, Badge, Button, Card, Icon, Input, LinkButton } from '@/com
 export function LiveSessionView() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { profile } = useProfile()
   const sessionId = searchParams.get('id')
 
   const [session, setSession] = useState<Session | null>(null)
@@ -104,12 +106,14 @@ export function LiveSessionView() {
     )
   }
 
+  const chatNickname = session?.nickname || profile.nickname
+
   return (
     <PageContainer
       narrow
       backTo={ROUTES.SUPPORT}
       backLabel="Support directory"
-      eyebrow={session ? `Anonymous ID: ${session.nickname}` : 'Private session'}
+      eyebrow={chatNickname ? `Chat nickname: ${chatNickname}` : 'Private session'}
       statusLabel={session?.status === 'active' ? 'Connected' : session?.status === 'closed' ? 'Closed' : 'Waiting'}
       title={session?.staffName ? `Talking with ${session.staffName}` : 'Private support session'}
     >
@@ -130,7 +134,7 @@ export function LiveSessionView() {
           <Badge tone="primary">In queue · {session.mode === 'audio' ? 'Audio call' : 'Text chat'}</Badge>
           <h2>A counsellor will be with you soon</h2>
           <p className="muted">
-            Your anonymous nickname is <strong className="mono">{session.nickname}</strong>. You do not need to share your real name.
+            Your chat nickname is <strong className="mono">{chatNickname}</strong>. Your email and real identity are never shared.
           </p>
           <div>
             <Button variant="ghost" size="sm" onClick={endSession}>
@@ -171,7 +175,7 @@ export function LiveSessionView() {
                   }}
                 >
                   <div style={{ fontSize: '0.72rem', opacity: 0.8, marginBottom: 2 }}>
-                    {mine ? session?.nickname ?? 'You' : session?.staffName ?? 'Counsellor'}
+                    {mine ? chatNickname ?? 'You' : session?.staffName ?? 'Counsellor'}
                   </div>
                   <div>{m.body}</div>
                 </div>

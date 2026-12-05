@@ -3,6 +3,7 @@ export const ROUTES = {
   ONBOARDING: {
     LANGUAGE: '/language',
     ROLE: '/role-selection',
+    PROFILE: '/profile',
     PATH: '/path',
     FIRST_STEP: '/first-step',
   },

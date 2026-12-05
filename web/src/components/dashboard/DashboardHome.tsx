@@ -138,7 +138,9 @@ export function DashboardHome() {
     <main id="main-content" className="sb-dashboard" aria-label="Home">
       <section className="sb-hero" aria-label="Welcome and current healing step">
         <div>
-          <h1 className="sb-hero-title">Welcome back.</h1>
+          <h1 className="sb-hero-title">
+            {profile.nickname ? `Welcome back, ${profile.nickname}.` : 'Welcome back.'}
+          </h1>
           <p className="sb-hero-sub">
             Take today one step at a time. You don&apos;t have to figure everything out today.
           </p>

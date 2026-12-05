@@ -17,6 +17,7 @@ import (
 
 	"mela/internal/auth"
 	"mela/internal/crisis"
+	"mela/internal/notify"
 	"mela/internal/platform/httpx"
 	"mela/internal/platform/sse"
 	"mela/internal/platform/store"
@@ -51,6 +52,7 @@ func main() {
 	sessions.New(st, hub, a).Register(mux)
 	crisis.New(st, hub, a).Register(mux)
 	reports.New(st, hub, a).Register(mux)
+	notify.New(st, a).Register(mux)
 
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "no such endpoint")

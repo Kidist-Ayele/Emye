@@ -9,9 +9,11 @@ package auth
 import (
 	"crypto/subtle"
 	"net/http"
+	"net/mail"
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"mela/internal/platform/httpx"
 	"mela/internal/platform/ids"
@@ -27,6 +29,8 @@ func New(st *store.Store) *Auth { return &Auth{st: st} }
 // Register adds the auth routes.
 func (a *Auth) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/auth/anonymous", a.anonymous)
+	mux.HandleFunc("GET /api/profile", a.Survivor(a.getProfile))
+	mux.HandleFunc("POST /api/profile", a.Survivor(a.updateProfile))
 	mux.HandleFunc("POST /api/staff/login", a.staffLogin)
 	mux.HandleFunc("GET /api/staff/me", a.Staff()(func(w http.ResponseWriter, r *http.Request, s store.Staff) {
 		httpx.JSON(w, http.StatusOK, s)
@@ -45,6 +49,70 @@ func (a *Auth) anonymous(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusCreated, map[string]string{"token": token})
+}
+
+func (a *Auth) getProfile(w http.ResponseWriter, r *http.Request, sid string) {
+	var out struct {
+		Nickname           string `json:"nickname"`
+		Email              string `json:"email"`
+		EmailNotifications bool   `json:"emailNotifications"`
+	}
+	err := a.st.Read(func(d *store.Data) error {
+		sv := d.Survivors[sid]
+		if sv == nil {
+			return store.ErrNotFound
+		}
+		out.Nickname = sv.Nickname
+		out.Email = sv.Email
+		out.EmailNotifications = sv.EmailNotifications
+		return nil
+	})
+	if err != nil {
+		httpx.Error(w, http.StatusNotFound, "profile not found")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, out)
+}
+
+func (a *Auth) updateProfile(w http.ResponseWriter, r *http.Request, sid string) {
+	var in struct {
+		Nickname           string `json:"nickname"`
+		Email              string `json:"email"`
+		EmailNotifications bool   `json:"emailNotifications"`
+	}
+	if !httpx.Decode(w, r, &in) {
+		return
+	}
+	nickname := strings.Join(strings.Fields(in.Nickname), " ")
+	if n := utf8.RuneCountInString(nickname); n < 2 || n > 32 {
+		httpx.Error(w, http.StatusBadRequest, "nickname must be between 2 and 32 characters")
+		return
+	}
+	email := strings.ToLower(strings.TrimSpace(in.Email))
+	addr, err := mail.ParseAddress(email)
+	if err != nil || addr.Address != email || !strings.Contains(email, ".") {
+		httpx.Error(w, http.StatusBadRequest, "valid email is required")
+		return
+	}
+	err = a.st.Update(func(d *store.Data) error {
+		sv := d.Survivors[sid]
+		if sv == nil {
+			return store.ErrNotFound
+		}
+		sv.Nickname = nickname
+		sv.Email = email
+		sv.EmailNotifications = in.EmailNotifications
+		return nil
+	})
+	if err != nil {
+		httpx.Error(w, http.StatusNotFound, "account not found")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{
+		"nickname":           nickname,
+		"email":              email,
+		"emailNotifications": in.EmailNotifications,
+	})
 }
 
 func (a *Auth) staffLogin(w http.ResponseWriter, r *http.Request) {

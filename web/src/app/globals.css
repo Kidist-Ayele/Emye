@@ -1,22 +1,23 @@
-/* Design tokens: Mela Stitch Design System + Accessibility & Safe-Area Rules.
+/* Design tokens: Unified SeneBel Linen & Forest Palette + Accessibility & Safe-Area Rules.
    Use CSS custom properties, never raw hex values, inside features. */
 :root {
-  /* Core Stitch Palette */
-  --primary: #174b38;
+  /* Core SeneBel Palette aligned with Dashboard, Healing Journey, Journal & Landing */
+  --primary: #123325;
   --on-primary: #ffffff;
-  --primary-container: #e3f3eb;
-  --secondary: #384b42;
+  --primary-container: #dce3d9;
+  --secondary: #0d271c;
 
-  --surface: #ffffff;
-  --surface-container-low: #faf9f5;
-  --surface-container: #f3f1ec;
-  --on-surface: #252a27;
-  --on-surface-variant: #5a605c;
-  --outline: #737874;
-  --outline-variant: #dfe4df;
+  --surface: #f2f0eb;
+  --surface-elevated: #faf9f5;
+  --surface-container-low: #eceae4;
+  --surface-container: #e9e7e1;
+  --on-surface: #1b201c;
+  --on-surface-variant: #4e534e;
+  --outline: #626660;
+  --outline-variant: #d5d2ca;
 
-  --danger: #b3261e;
-  --danger-container: #fdecea;
+  --danger: #8b1e1e;
+  --danger-container: #e5c6c4;
   --warning: #8a4315;
   --warning-container: #fdf1e8;
 
@@ -26,7 +27,7 @@
   --lavender: var(--surface-container);
   --sage: var(--primary);
   --peach: var(--warning-container);
-  --white: var(--surface);
+  --white: var(--surface-elevated);
   --muted: var(--on-surface-variant);
 
   /* Radii */
@@ -47,13 +48,13 @@
   --space-10: 40px;
   --tap: 48px;
 
-  /* Bundled / local-safe font stacks (zero external CDNs for privacy & offline) */
-  --font-body: 'Lato', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-head: 'Gelasio', 'Noto Serif Ethiopic', Georgia, 'Times New Roman', serif;
+  /* Consistent font stacks matching Dashboard, Healing Journey & Landing */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Ethiopic', sans-serif;
+  --font-head: Georgia, 'Gelasio', 'Noto Serif Ethiopic', 'Times New Roman', serif;
   --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --shadow-sm: 0 1px 2px rgba(23, 75, 56, 0.06);
-  --shadow-md: 0 4px 12px rgba(23, 75, 56, 0.08);
+  --shadow-sm: 0 2px 8px rgba(18, 51, 37, 0.04);
+  --shadow-md: 0 6px 18px rgba(18, 51, 37, 0.08);
 
   color-scheme: light;
 }
@@ -72,11 +73,12 @@ html {
 body {
   min-height: 100%;
   margin: 0;
-  background: var(--surface);
+  background: var(--surface-container);
   color: var(--on-surface);
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.5;
+  accent-color: var(--primary);
   overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
@@ -86,8 +88,8 @@ h2,
 h3,
 h4 {
   font-family: var(--font-head);
-  font-weight: 600;
-  line-height: 1.24;
+  font-weight: 700;
+  line-height: 1.22;
   color: var(--on-surface);
   margin: 0 0 var(--space-3);
   text-wrap: balance;
@@ -175,7 +177,7 @@ svg {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
+  background: #f6f4ed;
 }
 
 .app-main-wrap {
@@ -572,14 +574,14 @@ svg {
 /* Buttons */
 .btn {
   min-height: var(--tap);
-  padding: 0.625rem 1.25rem;
-  border-radius: var(--radius-sm);
+  padding: 0.625rem 1.35rem;
+  border-radius: var(--radius-pill);
   border: 1px solid transparent;
   background: var(--primary);
   color: var(--on-primary);
   cursor: pointer;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -598,18 +600,18 @@ svg {
 
 .btn.sm {
   min-height: 40px;
-  padding: 0.4rem 0.875rem;
+  padding: 0.4rem 1rem;
   font-size: 0.8125rem;
 }
 
 .btn.lg {
   min-height: 52px;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1.6rem;
   font-size: 1rem;
 }
 
 .btn.secondary {
-  background: var(--surface);
+  background: var(--surface-elevated);
   color: var(--on-surface);
   border-color: var(--outline-variant);
 }
@@ -626,7 +628,7 @@ svg {
 }
 
 .btn.soft:hover:not(:disabled) {
-  background: #d3ebdf;
+  background: #cfd9cb;
 }
 
 .btn.ghost {
@@ -661,9 +663,9 @@ svg {
 
 /* Cards */
 .card {
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: var(--space-5);
   box-shadow: var(--shadow-sm);
   text-decoration: none;
@@ -684,7 +686,7 @@ button.card:hover {
 
 .card.selected {
   border: 2px solid var(--primary);
-  background: var(--surface);
+  background: var(--surface-elevated);
 }
 
 .card.row {
@@ -818,9 +820,9 @@ button.card:hover {
   width: 100%;
   min-height: 46px;
   border: 1.5px solid var(--outline-variant);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   padding: 0.625rem 0.875rem;
-  background: var(--surface);
+  background: var(--surface-elevated);
   color: var(--on-surface);
   transition: border-color 150ms ease;
 }

@@ -17,10 +17,13 @@ import (
 // ErrNotFound is returned when a record does not exist or the caller may not see it.
 var ErrNotFound = errors.New("not found")
 
-// Survivor is an anonymous account: no name, no phone, no email.
+// Survivor stores the account id, chosen chat alias, and optional notification email.
 type Survivor struct {
-	ID        string    `json:"id"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID                 string    `json:"id"`
+	Nickname           string    `json:"nickname,omitempty"`
+	Email              string    `json:"email,omitempty"`
+	EmailNotifications bool      `json:"emailNotifications,omitempty"`
+	CreatedAt          time.Time `json:"createdAt"`
 }
 
 // Staff roles.

@@ -48,6 +48,7 @@ export function CounsellorProfileView({ counsellorId }: { counsellorId: string }
         counsellorType: counsellor.category,
         faithPath,
         mode: selectedMode,
+        nickname: profile.nickname,
       })
       router.push(`${ROUTES.SUPPORT_SESSION}?id=${encodeURIComponent(session.id)}`)
     } catch (e) {
@@ -126,8 +127,10 @@ export function CounsellorProfileView({ counsellorId }: { counsellorId: string }
 
         {error && <AlertBanner tone="danger">{error}</AlertBanner>}
 
-        <AlertBanner tone="privacy" title="Anonymous identity">
-          You will receive a random nickname (such as Olive-A1B). Your real name or phone number is never required.
+        <AlertBanner tone="privacy" title="Chat identity">
+          {profile.nickname
+            ? `You will appear in chat as ${profile.nickname}. Your email and real identity are never shared with counsellors.`
+            : 'You will receive a random nickname (such as Olive-A1B). Your real name or phone number is never required.'}
         </AlertBanner>
 
         <Button block disabled={busy || !online} onClick={bookSession}>

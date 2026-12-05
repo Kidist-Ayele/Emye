@@ -1,6 +1,7 @@
 'use client'
 
 import { ROUTES } from '@/constants/routes'
+import { useProfile } from '@/contexts/LanguageContext'
 import { PageContainer } from '@/components/layout'
 import { AlertBanner, Card, Placeholder } from '@/components/ui'
 
@@ -11,11 +12,13 @@ const MODULES = [
 ]
 
 export function SupporterHomeView() {
+  const { profile } = useProfile()
+
   return (
     <PageContainer
-      eyebrow="Supporter guide · Separate from survivor data"
+      eyebrow={profile.nickname ? `${profile.nickname} · Supporter guide` : 'Supporter guide · Separate from survivor data'}
       statusLabel="Works offline"
-      title="How to support someone you love"
+      title={profile.nickname ? `Welcome, ${profile.nickname}` : 'How to support someone you love'}
       subtitle="Practical guidance for parents, friends, and community members. This app never contacts a survivor's family."
     >
       <AlertBanner tone="privacy" title="Privacy boundary">
