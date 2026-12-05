@@ -1,0 +1,301 @@
+/* Scoped styles for the Healing Journey screen inside PlatformShell. */
+.sb-healing {
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 32px 44px 56px;
+}
+
+.hj-course-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 22px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid #d5d2ca;
+}
+
+.hj-course-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #343934;
+}
+
+.hj-course-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hj-course-track {
+  width: 180px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ceccc4;
+  overflow: hidden;
+}
+
+.hj-course-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #123325;
+  transition: width 220ms ease;
+}
+
+.hj-course-count {
+  font-size: 12.5px;
+  color: #5e625c;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sb-healing h1,
+.sb-healing h2,
+.sb-healing p,
+.sb-healing ul {
+  margin: 0;
+  font-family: inherit;
+}
+
+.hj-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(290px, 380px);
+  gap: 44px;
+  align-items: start;
+}
+
+.sb-healing .hj-title {
+  font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
+  font-size: clamp(1.9rem, 2.8vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #1b201c;
+  margin-bottom: 12px;
+}
+
+.hj-intro {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #484d48;
+  max-width: 520px;
+  margin-bottom: 24px;
+}
+
+.hj-objectives-card {
+  background: #e1dfda;
+  border: 1px solid #ceccc5;
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+
+.sb-healing .hj-objectives-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1b201c;
+  margin-bottom: 14px;
+}
+
+.hj-objectives-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hj-objective-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.8px;
+  line-height: 1.45;
+  color: #343934;
+}
+
+.hj-objective-check {
+  color: #123325;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: inline-flex;
+}
+
+.hj-audio-card {
+  background: #e3e1dc;
+  border: 1px solid #cecbc2;
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.hj-play-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: #123325;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.hj-play-btn:hover {
+  background: #0d271c;
+}
+
+.hj-play-btn:active {
+  transform: scale(0.97);
+}
+
+.hj-audio-middle {
+  flex: 1;
+  min-width: 0;
+}
+
+.hj-audio-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1b201c;
+  margin-bottom: 6px;
+}
+
+.hj-audio-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hj-time {
+  font-size: 11.5px;
+  color: #5e625c;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.hj-scrubber {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: #ccc9c0;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.hj-scrubber-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #123325;
+  pointer-events: none;
+}
+
+.hj-mute-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #363b36;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hj-mute-btn:hover {
+  background: rgba(18, 51, 37, 0.08);
+}
+
+.hj-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.hj-prev-btn,
+.hj-next-btn {
+  min-height: 42px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.hj-prev-btn {
+  background: #eceae5;
+  border: 1px solid #c9c6be;
+  color: #252925;
+}
+
+.hj-prev-btn:hover:not(:disabled) {
+  background: #e2dfd8;
+}
+
+.hj-prev-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.hj-next-btn {
+  background: #123325;
+  border: 1px solid #123325;
+  color: #ffffff;
+  padding: 9px 24px;
+}
+
+.hj-next-btn:hover {
+  background: #0d271c;
+}
+
+.hj-media-card {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #d3d0c7;
+  background: #edebe5;
+  aspect-ratio: 1 / 1.02;
+  width: 100%;
+  box-shadow: 0 2px 12px rgba(24, 32, 26, 0.04);
+}
+
+.hj-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 1040px) {
+  .hj-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .hj-media-card {
+    max-width: 400px;
+  }
+}
+
+@media (max-width: 860px) {
+  .sb-healing {
+    padding: 26px 18px 94px;
+  }
+}

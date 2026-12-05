@@ -1,4 +1,5 @@
 export { Navbar, SiteHeader } from './Navbar'
+export { Sidebar, PlatformShell, useTopbar } from './Sidebar'
 export { Footer, SiteFooter } from './Footer'
 export { MobileMenu } from './MobileMenu'
 export { PageContainer, Screen } from './PageContainer'

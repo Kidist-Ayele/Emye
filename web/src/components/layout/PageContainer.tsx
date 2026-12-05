@@ -7,6 +7,7 @@ import { speakText } from '@/hooks/useAudio'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { useInsidePlatformShell } from './Sidebar'
 
 export function PageContainer({
   title,
@@ -30,10 +31,11 @@ export function PageContainer({
   children: ReactNode
 }) {
   const { language } = useLanguage()
+  const hasTopbarBack = useInsidePlatformShell()
 
   return (
     <main id="main-content" className={`screen stack ${narrow ? 'screen-narrow' : ''}`} aria-label={title}>
-      {backTo && (
+      {backTo && !hasTopbarBack && (
         <div>
           <Link
             href={backTo}
