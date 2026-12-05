@@ -1,16 +1,17 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { useProfile } from '@/contexts/LanguageContext'
+import { useProfile, useTranslation } from '@/contexts/LanguageContext'
 import { speakText, stopSpeaking } from '@/hooks/useAudio'
+import type { TranslationKey } from '@/lib/i18n'
 import { EMERGENCY_CONTACTS } from '@/services/safety.service'
 import { LanguageSelector } from '@/components/shared/LanguageSelector'
 import { SeneBelMark } from '@/components/shared/Logo'
 import './DesktopLanding.css'
 
 type PillarCard = {
-  title: string
-  description: string
+  titleKey: TranslationKey
+  descKey: TranslationKey
   icon: ReactNode
 }
 
@@ -144,50 +145,48 @@ function ArrowRightIcon() {
 
 const SAFE_SPACE_CARDS: PillarCard[] = [
   {
-    title: 'Guided Healing Paths',
-    description: 'Step-by-step support for your recovery.',
+    titleKey: 'landing.card1.title',
+    descKey: 'landing.card1.desc',
     icon: <LeafOutlineIcon size={20} />,
   },
   {
-    title: 'Private Journal',
-    description: 'Express your thoughts in a secure space.',
+    titleKey: 'landing.card2.title',
+    descKey: 'landing.card2.desc',
     icon: <JournalCardIcon />,
   },
   {
-    title: 'Verified Support',
-    description: 'Connect with trained professionals.',
+    titleKey: 'landing.card3.title',
+    descKey: 'landing.card3.desc',
     icon: <UsersIcon size={20} />,
   },
   {
-    title: 'Build Your Future',
-    description: 'Gain tools for long-term wellbeing.',
+    titleKey: 'landing.card4.title',
+    descKey: 'landing.card4.desc',
     icon: <ShieldLockIcon />,
   },
 ]
 
-const HOW_STEPS = [
+const HOW_STEPS: { stepKey: TranslationKey; titleKey: TranslationKey; descKey: TranslationKey }[] = [
   {
-    step: 'Step one',
-    title: 'Sign up anonymously',
-    description:
-      'Begin immediately without creating an account or sharing personal details. Switch to disguise mode anytime.',
+    stepKey: 'landing.step1.eyebrow',
+    titleKey: 'landing.step1.title',
+    descKey: 'landing.step1.desc',
   },
   {
-    step: 'Step two',
-    title: 'Heal at your own pace',
-    description:
-      'Read or listen to guided lessons—psychological or optional faith-based—and save them for offline use.',
+    stepKey: 'landing.step2.eyebrow',
+    titleKey: 'landing.step2.title',
+    descKey: 'landing.step2.desc',
   },
   {
-    step: 'Step three',
-    title: 'Connect when you are ready',
-    description:
-      'Reach verified counsellors by text or audio when online, or explore skills for your future.',
+    stepKey: 'landing.step3.eyebrow',
+    titleKey: 'landing.step3.title',
+    descKey: 'landing.step3.desc',
   },
 ]
 
 export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
   const { profile } = useProfile()
+  const { t } = useTranslation()
   const [listening, setListening] = useState(false)
   const [showEmergency, setShowEmergency] = useState(false)
 
@@ -219,14 +218,14 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
             </span>
             <span>
               <span className="ld-brand-title">ኀላዊ </span>
-              <span className="ld-brand-sub">Heal • Grow • Thrive</span>
+              <span className="ld-brand-sub">{t('brand.tagline')}</span>
             </span>
           </a>
 
           <nav className="ld-nav" aria-label="Landing navigation">
-            <a href="#how-it-works">Healing Paths</a>
-            <a href="#support-sections">Support</a>
-            <a href="#privacy">Privacy</a>
+            <a href="#how-it-works">{t('landing.nav.healing')}</a>
+            <a href="#support-sections">{t('landing.nav.support')}</a>
+            <a href="#privacy">{t('landing.nav.privacy')}</a>
           </nav>
 
           <div className="ld-header-actions">
@@ -239,10 +238,10 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
               onClick={handleListenToggle}
             >
               <VolumeIcon active={listening} />
-              <span>{listening ? 'Stop' : 'Listen'}</span>
+              <span>{listening ? t('shell.stop') : t('shell.listen')}</span>
             </button>
             <button type="button" className="ld-pill-primary" onClick={onEnterPin}>
-              <span>Sign Up</span>
+              <span>{t('landing.signUp')}</span>
             </button>
           </div>
         </div>
@@ -269,39 +268,36 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
         <section className="ld-hero" aria-label="Welcome to ኀላዊ">
           <div className="ld-hero-copy">
             <h1 className="ld-hero-title">
-              Your story matters.
+              {t('landing.heroTitle1')}
               <br />
-              Your healing does too.
+              {t('landing.heroTitle2')}
             </h1>
 
-            <p className="ld-hero-sub">
-              ኀላዊ offers trauma-informed healing lessons, a private journal, and verified multilingual
-              counsellors — all in one secure space.
-            </p>
+            <p className="ld-hero-sub">{t('landing.heroSub')}</p>
 
             <div className="ld-hero-cta-row">
               <button type="button" className="ld-pill-primary ld-cta-main" onClick={onEnterPin}>
-                <span>Sign Up Free</span>
+                <span>{t('landing.ctaPrimary')}</span>
                 <ArrowRightIcon />
               </button>
               <a href="#support-sections" className="ld-pill-outline ld-cta-secondary">
                 <HeadsetIcon size={16} />
-                <span>Explore Support</span>
+                <span>{t('landing.ctaSecondary')}</span>
               </a>
             </div>
 
             <div className="ld-trust-row">
               <span className="ld-trust-item">
                 <LockIcon size={14} />
-                <span>Private &amp; Secure</span>
+                <span>{t('landing.trust1')}</span>
               </span>
               <span className="ld-trust-item">
                 <HeartIcon />
-                <span>Always Supportive</span>
+                <span>{t('landing.trust2')}</span>
               </span>
               <span className="ld-trust-item">
                 <UsersIcon size={14} />
-                <span>For Your Wellbeing</span>
+                <span>{t('landing.trust3')}</span>
               </span>
             </div>
           </div>
@@ -341,17 +337,17 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
           </svg>
           <div className="ld-pillars-heading-row">
             <h2 id="inside-heading" className="ld-pillars-title">
-              Your safe space, always with you
+              {t('landing.safeHeading')}
             </h2>
           </div>
 
           <div className="ld-features-grid">
             {SAFE_SPACE_CARDS.map((item) => (
-              <article key={item.title} className="ld-feature-card">
+              <article key={item.titleKey} className="ld-feature-card">
                 <span className="ld-feature-icon">{item.icon}</span>
                 <div>
-                  <h3 className="ld-feature-title">{item.title}</h3>
-                  <p className="ld-feature-desc">{item.description}</p>
+                  <h3 className="ld-feature-title">{t(item.titleKey)}</h3>
+                  <p className="ld-feature-desc">{t(item.descKey)}</p>
                 </div>
               </article>
             ))}
@@ -362,18 +358,16 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
       <section id="how-it-works" className="ld-how-band" aria-labelledby="how-heading">
         <div className="ld-section-inner">
           <h2 id="how-heading" className="ld-section-title">
-            How ኀላዊ works
+            {t('landing.howTitle')}
           </h2>
-          <p className="ld-section-sub">
-            Everything is designed so you stay in control, even on a shared phone or a slow internet connection.
-          </p>
+          <p className="ld-section-sub">{t('landing.howSub')}</p>
 
           <div className="ld-steps-grid">
             {HOW_STEPS.map((item) => (
-              <article key={item.step} className="ld-step-card">
-                <p className="ld-step-eyebrow">{item.step}</p>
-                <h3 className="ld-step-title">{item.title}</h3>
-                <p className="ld-step-desc">{item.description}</p>
+              <article key={item.stepKey} className="ld-step-card">
+                <p className="ld-step-eyebrow">{t(item.stepKey)}</p>
+                <h3 className="ld-step-title">{t(item.titleKey)}</h3>
+                <p className="ld-step-desc">{t(item.descKey)}</p>
               </article>
             ))}
           </div>
@@ -395,13 +389,10 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
               <span className="ld-pillar-icon">
                 <LotusIcon size={20} />
               </span>
-              <h3 className="ld-pillar-title">Healing Journey</h3>
-              <p className="ld-pillar-desc">
-                Choose neutral, evidence-based psychological support or optional faith-based guidance (Orthodox,
-                Protestant, Catholic, or Muslim). What happened is never your fault.
-              </p>
+              <h3 className="ld-pillar-title">{t('landing.pillar1.title')}</h3>
+              <p className="ld-pillar-desc">{t('landing.pillar1.desc')}</p>
               <button type="button" className="ld-pillar-link" onClick={onEnterPin}>
-                <span>Explore healing paths</span>
+                <span>{t('landing.pillar1.cta')}</span>
                 <ArrowRightIcon />
               </button>
             </div>
@@ -410,13 +401,10 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
               <span className="ld-pillar-icon">
                 <LockIcon />
               </span>
-              <h3 className="ld-pillar-title">Private Support</h3>
-              <p className="ld-pillar-desc">
-                Keep a PIN-locked journal stored only on your phone, and connect with verified counsellors via text
-                chat or audio.
-              </p>
+              <h3 className="ld-pillar-title">{t('landing.pillar2.title')}</h3>
+              <p className="ld-pillar-desc">{t('landing.pillar2.desc')}</p>
               <button type="button" className="ld-pillar-link" onClick={onEnterPin}>
-                <span>See support options</span>
+                <span>{t('landing.pillar2.cta')}</span>
                 <ArrowRightIcon />
               </button>
             </div>
@@ -437,7 +425,7 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
                 digital skills, and creative care downloadable for offline study.
               </p>
               <button type="button" className="ld-pillar-link" onClick={onEnterPin}>
-                <span>Browse courses</span>
+                <span>{t('landing.pillar3.cta')}</span>
                 <ArrowRightIcon />
               </button>
             </div>
@@ -452,7 +440,7 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
                 beside someone completely isolated from any survivor&apos;s private data.
               </p>
               <button type="button" className="ld-pillar-link" onClick={onEnterPin}>
-                <span>Open supporter guide</span>
+                <span>{t('landing.pillar4.cta')}</span>
                 <ArrowRightIcon />
               </button>
             </div>
@@ -475,11 +463,8 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
               <CheckCircleIcon />
             </span>
             <div>
-              <h3 className="ld-callout-title">Designed for shared phones and low connectivity</h3>
-              <p className="ld-callout-desc">
-                Saved lessons, audio guides, and your private journal work offline. Live counselling and urgent support
-                connections require internet access. Browser titles and notifications never show sensitive details.
-              </p>
+              <h3 className="ld-callout-title">{t('landing.callout.title')}</h3>
+              <p className="ld-callout-desc">{t('landing.callout.desc')}</p>
             </div>
           </div>
 
@@ -490,7 +475,7 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
             onClick={() => setShowEmergency((v) => !v)}
           >
             <ShieldCheckIcon />
-            <span>Safety &amp; urgent support</span>
+            <span>{t('landing.callout.btn')}</span>
           </button>
         </div>
 
@@ -530,70 +515,67 @@ export function DesktopLanding({ onEnterPin }: { onEnterPin: () => void }) {
         <div className="ld-footer-grid">
           <div>
             <h2 className="ld-footer-brand">ኀላዊ</h2>
-            <p className="ld-footer-desc">
-              A calm, private healing and empowerment platform for Ethiopian women aged 18–25 and those who support
-              them.
-            </p>
+            <p className="ld-footer-desc">{t('landing.footer.desc')}</p>
           </div>
 
           <div>
-            <h3 className="ld-footer-col-title">Support</h3>
+            <h3 className="ld-footer-col-title">{t('landing.footer.support')}</h3>
             <ul className="ld-footer-links">
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Healing journey
+                  {t('nav.healing')}
                 </button>
               </li>
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Private journal
+                  {t('nav.journal')}
                 </button>
               </li>
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Counsellors
+                  {t('nav.support')}
                 </button>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="ld-footer-col-title">Options &amp; Growth</h3>
+            <h3 className="ld-footer-col-title">{t('landing.footer.options')}</h3>
             <ul className="ld-footer-links">
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Know your options
+                  {t('nav.reporting')}
                 </button>
               </li>
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Build your future
+                  {t('nav.courses')}
                 </button>
               </li>
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Supporter guide
+                  {t('nav.supporter')}
                 </button>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="ld-footer-col-title">Safety &amp; Privacy</h3>
+            <h3 className="ld-footer-col-title">{t('landing.footer.safety')}</h3>
             <ul className="ld-footer-links">
               <li>
                 <button type="button" onClick={() => setShowEmergency(true)}>
-                  Urgent safety support
+                  {t('nav.urgentCare')}
                 </button>
               </li>
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Privacy &amp; disguise mode
+                  {t('nav.settings')}
                 </button>
               </li>
               <li>
                 <button type="button" onClick={onEnterPin}>
-                  Voice accessibility
+                  {t('settings.voiceTitle')}
                 </button>
               </li>
             </ul>

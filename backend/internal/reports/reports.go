@@ -4,10 +4,11 @@
 package reports
 
 import (
+	"cmp"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
-	"time"
 
 	"mela/internal/auth"
 	"mela/internal/platform/httpx"
@@ -18,17 +19,20 @@ import (
 
 // Handler serves directory and report routes.
 type Handler struct {
-	st   *store.Store
+	st   store.Store
 	hub  *sse.Hub
 	auth *auth.Auth
 }
 
 // New makes a Handler.
-func New(st *store.Store, hub *sse.Hub, a *auth.Auth) *Handler {
+func New(st store.Store, hub *sse.Hub, a *auth.Auth) *Handler {
 	return &Handler{st: st, hub: hub, auth: a}
 }
 
 func partnerTopic(serviceID string) string { return "partner:" + serviceID }
+
+// errHidden marks a report that exists but may not be changed by this caller.
+var errHidden = errors.New("report not available")
 
 // Register adds the routes.
 func (h *Handler) Register(mux *http.ServeMux) {
@@ -46,19 +50,25 @@ func (h *Handler) Register(mux *http.ServeMux) {
 }
 
 func (h *Handler) services(w http.ResponseWriter, r *http.Request) {
-	out := []store.Service{}
-	_ = h.st.Read(func(d *store.Data) error {
-		for _, s := range d.Services {
-			out = append(out, *s)
-		}
-		return nil
+	out, err := h.st.ListServices(r.Context())
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
+	slices.SortFunc(out, func(a, b store.Service) int {
+		return cmp.Or(strings.Compare(a.Name, b.Name), strings.Compare(a.ID, b.ID))
 	})
-	slices.SortFunc(out, func(a, b store.Service) int { return strings.Compare(a.Name, b.Name) })
 	httpx.JSON(w, http.StatusOK, out)
 }
 
 // Contact preferences she can choose.
 var contactPreferences = []string{"none", "in_app", "phone_call"}
+
+func newestFirst(out []store.Report) {
+	slices.SortFunc(out, func(a, b store.Report) int {
+		return cmp.Or(b.CreatedAt.Compare(a.CreatedAt), strings.Compare(a.ID, b.ID))
+	})
+}
 
 func (h *Handler) create(w http.ResponseWriter, r *http.Request, sid string) {
 	var in struct {
@@ -81,22 +91,22 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, sid string) {
 		httpx.Error(w, http.StatusBadRequest, "contactPreference must be none, in_app or phone_call")
 		return
 	}
-	now := time.Now().UTC()
-	var out store.Report
-	err := h.st.Update(func(d *store.Data) error {
-		if d.Services[in.ServiceID] == nil {
-			return store.ErrNotFound
-		}
-		out = store.Report{
-			ID: ids.New(), SurvivorID: sid, ServiceID: in.ServiceID, Shared: in.Shared,
-			ContactPreference: in.ContactPreference, ConsentText: in.Consent.Text, ConsentAt: now,
-			Status: "sent", CreatedAt: now, UpdatedAt: now,
-		}
-		d.Reports[out.ID] = &out
-		return nil
-	})
-	if err != nil {
+	if in.Shared == nil {
+		in.Shared = map[string]string{}
+	}
+	now := store.Now()
+	out := store.Report{
+		ID: ids.New(), SurvivorID: sid, ServiceID: in.ServiceID, Shared: in.Shared,
+		ContactPreference: in.ContactPreference, ConsentText: in.Consent.Text, ConsentAt: now,
+		Status: "sent", CreatedAt: now, UpdatedAt: now,
+	}
+	err := h.st.CreateReport(r.Context(), out)
+	if errors.Is(err, store.ErrNotFound) {
 		httpx.Error(w, http.StatusBadRequest, "unknown service")
+		return
+	}
+	if err != nil {
+		httpx.Internal(w, r, err)
 		return
 	}
 	h.hub.Publish(partnerTopic(out.ServiceID), sse.Event{Type: "report.received", Data: out})
@@ -104,33 +114,38 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, sid string) {
 }
 
 func (h *Handler) mine(w http.ResponseWriter, r *http.Request, sid string) {
-	out := []store.Report{}
-	_ = h.st.Read(func(d *store.Data) error {
-		for _, rep := range d.Reports {
-			if rep.SurvivorID == sid {
-				out = append(out, *rep)
-			}
-		}
-		return nil
-	})
-	slices.SortFunc(out, func(a, b store.Report) int { return b.CreatedAt.Compare(a.CreatedAt) })
+	out, err := h.st.ListReportsBySurvivor(r.Context(), sid)
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
+	newestFirst(out)
 	httpx.JSON(w, http.StatusOK, out)
 }
 
+func (h *Handler) update(w http.ResponseWriter, r *http.Request, fn func(*store.Report) error) (store.Report, bool) {
+	out, err := h.st.UpdateReport(r.Context(), r.PathValue("id"), fn)
+	if errors.Is(err, store.ErrNotFound) || errors.Is(err, errHidden) {
+		httpx.Error(w, http.StatusNotFound, "not found")
+		return out, false
+	}
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return out, false
+	}
+	return out, true
+}
+
 func (h *Handler) withdraw(w http.ResponseWriter, r *http.Request, sid string) {
-	var out store.Report
-	err := h.st.Update(func(d *store.Data) error {
-		rep := d.Reports[r.PathValue("id")]
-		if rep == nil || rep.SurvivorID != sid {
-			return store.ErrNotFound
+	out, ok := h.update(w, r, func(rep *store.Report) error {
+		if rep.SurvivorID != sid {
+			return errHidden
 		}
-		rep.Status, rep.UpdatedAt = "withdrawn", time.Now().UTC()
+		rep.Status, rep.UpdatedAt = "withdrawn", store.Now()
 		rep.Shared = map[string]string{} // her details are removed, the record stays
-		out = *rep
 		return nil
 	})
-	if err != nil {
-		httpx.Error(w, http.StatusNotFound, "not found")
+	if !ok {
 		return
 	}
 	h.hub.Publish(partnerTopic(out.ServiceID), sse.Event{Type: "report.updated", Data: out})
@@ -138,16 +153,16 @@ func (h *Handler) withdraw(w http.ResponseWriter, r *http.Request, sid string) {
 }
 
 func (h *Handler) partnerList(w http.ResponseWriter, r *http.Request, st store.Staff) {
-	out := []store.Report{}
-	_ = h.st.Read(func(d *store.Data) error {
-		for _, rep := range d.Reports {
-			if rep.ServiceID == st.ServiceID {
-				out = append(out, *rep)
-			}
-		}
-		return nil
-	})
-	slices.SortFunc(out, func(a, b store.Report) int { return b.CreatedAt.Compare(a.CreatedAt) })
+	if st.ServiceID == "" { // a partner account must belong to a service
+		httpx.JSON(w, http.StatusOK, []store.Report{})
+		return
+	}
+	out, err := h.st.ListReportsByService(r.Context(), st.ServiceID)
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
+	newestFirst(out)
 	httpx.JSON(w, http.StatusOK, out)
 }
 
@@ -164,20 +179,19 @@ func (h *Handler) partnerStatus(w http.ResponseWriter, r *http.Request, st store
 		httpx.Error(w, http.StatusBadRequest, "status must be received, in_progress or closed")
 		return
 	}
-	var out store.Report
-	err := h.st.Update(func(d *store.Data) error {
-		rep := d.Reports[r.PathValue("id")]
-		if rep == nil || rep.ServiceID != st.ServiceID || rep.Status == "withdrawn" {
-			return store.ErrNotFound
+	out, ok := h.update(w, r, func(rep *store.Report) error {
+		if st.ServiceID == "" || rep.ServiceID != st.ServiceID || rep.Status == "withdrawn" {
+			return errHidden
 		}
-		rep.Status, rep.UpdatedAt = in.Status, time.Now().UTC()
-		out = *rep
+		rep.Status, rep.UpdatedAt = in.Status, store.Now()
 		return nil
 	})
-	if err != nil {
-		httpx.Error(w, http.StatusNotFound, "not found")
+	if !ok {
 		return
 	}
+	// Previously only the response carried the change; publish it so other open partner
+	// consoles for the same service stay in sync (same event the withdraw path uses).
+	h.hub.Publish(partnerTopic(out.ServiceID), sse.Event{Type: "report.updated", Data: out})
 	httpx.JSON(w, http.StatusOK, out)
 }
 

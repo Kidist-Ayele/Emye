@@ -1,0 +1,39 @@
+# Render Blueprint for the Mela API + PostgreSQL. See docs/deploy-render.md.
+# Nothing here is applied until someone creates a Blueprint from this file in the Render dashboard.
+# Secrets are marked sync: false: Render asks for them; they are never stored in the repo.
+services:
+  - type: web
+    name: emye-api
+    runtime: go
+    rootDir: backend
+    buildCommand: go build -o mela ./cmd/server
+    startCommand: ./mela
+    healthCheckPath: /api/health
+    envVars:
+      - key: MELA_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: emye-db
+          property: connectionString
+      - key: MELA_ALLOWED_ORIGINS
+        value: https://emye-blond.vercel.app
+      - key: MELA_TRUST_PROXY
+        value: "true"
+      - key: MELA_DEMO_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+databases:
+  - name: emye-db
+    databaseName: emye
+    user: emye

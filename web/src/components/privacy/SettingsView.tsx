@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { LANGUAGES } from '@/constants/languages'
 import { ROUTES } from '@/constants/routes'
-import { useProfile } from '@/contexts/LanguageContext'
+import { useProfile, useTranslation } from '@/contexts/LanguageContext'
 import { useLock } from '@/contexts/LockContext'
 import { speakText, stopSpeaking } from '@/hooks/useAudio'
 import { AUTO_LOCK_MS } from '@/lib/constants'
@@ -57,6 +57,7 @@ function sameDraft(a: Draft, b: Draft): boolean {
 
 export function SettingsView() {
   const { profile, ready, update } = useProfile()
+  const { t } = useTranslation()
   const { lock } = useLock()
 
   const saved: Draft = useMemo(
@@ -162,9 +163,9 @@ export function SettingsView() {
   return (
     <main id="main-content" className="ui-page st-page" aria-labelledby="st-title">
       <header className="st-head">
-        <p className="ui-eyebrow">Settings</p>
+        <p className="ui-eyebrow">{t('settings.title')}</p>
         <h1 id="st-title" tabIndex={-1}>
-          Privacy &amp; accessibility
+          {t('nav.settings')}
         </h1>
         <p className="ui-lede">
           Choose how the app looks, sounds and reminds you. Everything here is saved on this phone, encrypted with your PIN.
@@ -200,7 +201,7 @@ export function SettingsView() {
           <SettingsSection
             id="profile"
             icon="users"
-            title="Profile & email notifications"
+            title={t('settings.profileTitle')}
             description="Your nickname and email are saved on this phone and sent to the service, so it can show your nickname and email you updates if you choose."
           >
             <form className="stack st-profile-form" onSubmit={saveProfile} noValidate>
@@ -226,12 +227,12 @@ export function SettingsView() {
               />
               {profileSaved && (
                 <p className="st-feedback st-feedback--ok" role="status">
-                  <Icon name="check" size={16} /> Profile and email notification settings saved.
+                  <Icon name="check" size={16} /> {t('settings.profileSaved')}
                 </p>
               )}
               <div>
                 <button type="submit" className="ui-pill-btn">
-                  Save profile
+                  {t('settings.saveProfile')}
                 </button>
               </div>
             </form>
@@ -311,8 +312,8 @@ export function SettingsView() {
             <div className="st-divider" />
             <div className="st-field">
               <Select
-                label="Language"
-                hint="Used for screens and read-aloud voice."
+                label={t('settings.langLabel')}
+                hint={t('settings.langHint')}
                 value={form.language}
                 onChange={(e) => change({ language: e.target.value as Lang })}
               >

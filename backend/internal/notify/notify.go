@@ -8,6 +8,7 @@ import (
 	"net/smtp"
 	"os"
 	"strings"
+	"unicode/utf8"
 
 	"mela/internal/auth"
 	"mela/internal/platform/httpx"
@@ -51,13 +52,13 @@ func (s smtpSender) Send(to, subject, body string) error {
 
 // Handler serves staff-triggered update notification endpoints.
 type Handler struct {
-	st     *store.Store
+	st     store.Store
 	auth   *auth.Auth
 	sender Sender
 }
 
 // New creates a Handler configured from SMTP_* environment variables.
-func New(st *store.Store, a *auth.Auth) *Handler {
+func New(st store.Store, a *auth.Auth) *Handler {
 	port := os.Getenv("SMTP_PORT")
 	if port == "" {
 		port = "587"
@@ -77,7 +78,7 @@ func New(st *store.Store, a *auth.Auth) *Handler {
 }
 
 // NewWithSender creates a Handler with a custom Sender for testing.
-func NewWithSender(st *store.Store, a *auth.Auth, sender Sender) *Handler {
+func NewWithSender(st store.Store, a *auth.Auth, sender Sender) *Handler {
 	return &Handler{st: st, auth: a, sender: sender}
 }
 
@@ -101,16 +102,17 @@ func (h *Handler) broadcast(w http.ResponseWriter, r *http.Request, _ store.Staf
 		httpx.Error(w, http.StatusBadRequest, "subject and body are required")
 		return
 	}
+	// The subject becomes an email header: a line break would let it add other headers.
+	if strings.ContainsAny(subject, "\r\n") || utf8.RuneCountInString(subject) > 200 {
+		httpx.Error(w, http.StatusBadRequest, "subject must be one line of at most 200 characters")
+		return
+	}
 
-	var recipients []string
-	_ = h.st.Read(func(d *store.Data) error {
-		for _, sv := range d.Survivors {
-			if sv.EmailNotifications && sv.Email != "" {
-				recipients = append(recipients, sv.Email)
-			}
-		}
-		return nil
-	})
+	recipients, err := h.st.OptedInEmails(r.Context())
+	if err != nil {
+		httpx.Internal(w, r, err)
+		return
+	}
 
 	if h.sender == nil {
 		log.Printf("notify: SMTP not configured; %d opted-in subscribers matched", len(recipients))

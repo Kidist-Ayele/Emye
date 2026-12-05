@@ -1,21 +1,26 @@
-// Package store keeps all data in memory and saves a JSON snapshot to disk after every change.
+// Package store defines Mela's data model and the Store interface every handler uses.
 //
-// This is deliberately simple for the hackathon (synthetic data only, one server).
-// Every feature package talks to the store only through Read and Update, so moving to
-// SQLite or Postgres later means rewriting this package, not the handlers.
+// Two implementations exist:
+//   - store/postgres: PostgreSQL, used in production (DATABASE_URL).
+//   - Memory (this package): in-memory with an optional JSON snapshot, for local
+//     development and tests. It is also the format the JSON-to-Postgres importer reads.
+//
+// Handlers never see SQL or maps. Updates that read, check and change a record go
+// through the UpdateX(id, fn) methods, which run fn atomically (row lock in Postgres,
+// mutex in memory). If fn returns an error nothing is saved.
 package store
 
 import (
-	"encoding/json"
+	"context"
 	"errors"
-	"os"
-	"path/filepath"
-	"sync"
 	"time"
 )
 
 // ErrNotFound is returned when a record does not exist or the caller may not see it.
 var ErrNotFound = errors.New("not found")
+
+// ErrConflict is returned when a unique value (for example a staff username) is taken.
+var ErrConflict = errors.New("conflict")
 
 // Survivor stores the account id, chosen chat alias, and optional notification email.
 type Survivor struct {
@@ -35,14 +40,14 @@ const (
 
 // Staff is a counsellor, religious leader or partner-service account (demo accounts are seeded).
 type Staff struct {
-	ID          string `json:"id"`
-	Username    string `json:"username"`
-	Password    string `json:"-"` // demo only: replace with bcrypt before any real use
-	Role        string `json:"role"`
-	DisplayName string `json:"displayName"`
-	FaithPath   string `json:"faithPath,omitempty"` // religious leaders only
-	ServiceID   string `json:"serviceId,omitempty"` // partners only
-	Online      bool   `json:"online"`
+	ID           string `json:"id"`
+	Username     string `json:"username"`
+	PasswordHash string `json:"-"` // PBKDF2 (internal/auth/password.go); never sent to clients
+	Role         string `json:"role"`
+	DisplayName  string `json:"displayName"`
+	FaithPath    string `json:"faithPath,omitempty"` // religious leaders only
+	ServiceID    string `json:"serviceId,omitempty"` // partners only
+	Online       bool   `json:"online"`
 }
 
 // Session is a counselling conversation. Modes: "chat" or "audio" (no video).
@@ -61,6 +66,7 @@ type Session struct {
 }
 
 // Message is one chat line, or a WebRTC signalling payload when Kind is "signal".
+// Only "text" messages are stored; signals are relayed live.
 type Message struct {
 	ID        string    `json:"id"`
 	SessionID string    `json:"sessionId"`
@@ -106,118 +112,64 @@ type Report struct {
 	UpdatedAt         time.Time         `json:"updatedAt"`
 }
 
-// Data is everything the server knows.
-type Data struct {
-	Survivors    map[string]*Survivor    `json:"survivors"`
-	Staff        map[string]*Staff       `json:"staff"`
-	Tokens       map[string]string       `json:"tokens"` // sha256(token) -> "survivor:<id>" | "staff:<id>"
-	Sessions     map[string]*Session     `json:"sessions"`
-	Messages     map[string][]*Message   `json:"messages"` // by session id
-	CrisisAlerts map[string]*CrisisAlert `json:"crisisAlerts"`
-	Services     map[string]*Service     `json:"services"`
-	Reports      map[string]*Report      `json:"reports"`
+// Now is the current time in UTC, rounded to the microsecond PostgreSQL stores, so a value
+// returned when a record is created equals the value read back later.
+func Now() time.Time { return time.Now().UTC().Truncate(time.Microsecond) }
+
+// Principal is who a bearer token belongs to.
+type Principal struct {
+	Kind string // "survivor" | "staff"
+	ID   string
 }
 
-func empty() *Data {
-	return &Data{
-		Survivors:    map[string]*Survivor{},
-		Staff:        map[string]*Staff{},
-		Tokens:       map[string]string{},
-		Sessions:     map[string]*Session{},
-		Messages:     map[string][]*Message{},
-		CrisisAlerts: map[string]*CrisisAlert{},
-		Services:     map[string]*Service{},
-		Reports:      map[string]*Report{},
-	}
-}
+// Store is everything the handlers need from persistence.
+type Store interface {
+	Ping(ctx context.Context) error
+	Close()
 
-// Store guards Data with a lock.
-type Store struct {
-	mu   sync.RWMutex
-	path string
-	data *Data
-}
+	// Survivors. CreateSurvivor also stores the hash of her bearer token (it never expires:
+	// the anonymous token is her only identity, see docs/database.md).
+	CreateSurvivor(ctx context.Context, sv Survivor, tokenHash string) error
+	GetSurvivor(ctx context.Context, id string) (Survivor, error)
+	UpdateSurvivorProfile(ctx context.Context, id, nickname, email string, emailNotifications bool) error
+	OptedInEmails(ctx context.Context) ([]string, error)
 
-// Open loads the snapshot at path, or starts empty. An empty path keeps everything in memory.
-func Open(path string) (*Store, error) {
-	s := &Store{path: path, data: empty()}
-	if path == "" {
-		return s, nil
-	}
-	b, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return s, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	if err := json.Unmarshal(b, s.data); err != nil {
-		return nil, err
-	}
-	fill(s.data)
-	return s, nil
-}
+	// Tokens. LookupToken ignores tokens whose expiry is before now.
+	CreateStaffToken(ctx context.Context, tokenHash, staffID string, expiresAt time.Time) error
+	LookupToken(ctx context.Context, tokenHash string, now time.Time) (Principal, error)
+	DeleteToken(ctx context.Context, tokenHash string) error
 
-// fill makes sure no map is nil after loading an older snapshot.
-func fill(d *Data) {
-	e := empty()
-	if d.Survivors == nil {
-		d.Survivors = e.Survivors
-	}
-	if d.Staff == nil {
-		d.Staff = e.Staff
-	}
-	if d.Tokens == nil {
-		d.Tokens = e.Tokens
-	}
-	if d.Sessions == nil {
-		d.Sessions = e.Sessions
-	}
-	if d.Messages == nil {
-		d.Messages = e.Messages
-	}
-	if d.CrisisAlerts == nil {
-		d.CrisisAlerts = e.CrisisAlerts
-	}
-	if d.Services == nil {
-		d.Services = e.Services
-	}
-	if d.Reports == nil {
-		d.Reports = e.Reports
-	}
-}
+	// Staff.
+	CountStaff(ctx context.Context) (int, error)
+	CreateStaff(ctx context.Context, s Staff) error
+	GetStaff(ctx context.Context, id string) (Staff, error)
+	GetStaffByUsername(ctx context.Context, username string) (Staff, error)
+	SetStaffPasswordHash(ctx context.Context, id, hash string) error
+	SetStaffOnline(ctx context.Context, id string, online bool) error
+	TherapistOnline(ctx context.Context) (bool, error)
 
-// Read runs fn under a read lock. Do not keep pointers from d after fn returns; copy what you need.
-func (s *Store) Read(fn func(d *Data) error) error {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return fn(s.data)
-}
+	// Referral services.
+	UpsertService(ctx context.Context, s Service) error
+	ListServices(ctx context.Context) ([]Service, error)
+	ServiceExists(ctx context.Context, id string) (bool, error)
 
-// Update runs fn under a write lock and saves a snapshot if fn succeeds.
-func (s *Store) Update(fn func(d *Data) error) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if err := fn(s.data); err != nil {
-		return err
-	}
-	return s.save()
-}
+	// Sessions and messages.
+	CreateSession(ctx context.Context, s Session) error
+	GetSession(ctx context.Context, id string) (Session, error)
+	ListSessionsBySurvivor(ctx context.Context, survivorID string) ([]Session, error)
+	ListSessions(ctx context.Context, status string) ([]Session, error) // status "" = all
+	UpdateSession(ctx context.Context, id string, fn func(*Session) error) (Session, error)
+	AddMessage(ctx context.Context, m Message) error
+	ListMessages(ctx context.Context, sessionID string) ([]Message, error)
 
-func (s *Store) save() error {
-	if s.path == "" {
-		return nil
-	}
-	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
-		return err
-	}
-	b, err := json.Marshal(s.data)
-	if err != nil {
-		return err
-	}
-	tmp := s.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, s.path)
+	// Crisis. CreateCrisis stores the alert and, when s is not nil, its crisis session together.
+	CreateCrisis(ctx context.Context, a CrisisAlert, s *Session) error
+	ListCrisisAlerts(ctx context.Context) ([]CrisisAlert, error)
+	UpdateCrisisAlert(ctx context.Context, id string, fn func(*CrisisAlert) error) (CrisisAlert, error)
+
+	// Reports. CreateReport returns ErrNotFound when the service does not exist.
+	CreateReport(ctx context.Context, r Report) error
+	ListReportsBySurvivor(ctx context.Context, survivorID string) ([]Report, error)
+	ListReportsByService(ctx context.Context, serviceID string) ([]Report, error)
+	UpdateReport(ctx context.Context, id string, fn func(*Report) error) (Report, error)
 }
