@@ -36,24 +36,21 @@
   position: sticky;
   top: 0;
   height: 100dvh;
+  overflow: hidden;
   z-index: 30;
 }
 
 .sb-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   padding: 2px 8px 22px;
   text-decoration: none;
   color: inherit;
 }
 
-.sb-brand-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--sb-forest);
-  color: #f6f4ef;
+.sb-brand-mark {
+  color: var(--sb-forest);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -62,10 +59,10 @@
 
 .sb-brand-title {
   font-family: Georgia, 'Gelasio', 'Times New Roman', serif;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.1;
-  color: var(--sb-ink);
+  line-height: 1.08;
+  color: var(--sb-forest);
   display: block;
 }
 
@@ -108,10 +105,22 @@
 }
 
 .sb-sidebar-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 9px;
   padding-top: 16px;
+}
+
+.sb-sidebar-watermark {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: #7d9180;
+  opacity: 0.42;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .sb-crisis-btn,

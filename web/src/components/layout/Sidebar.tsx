@@ -9,6 +9,7 @@ import { useLock } from '@/contexts/LockContext'
 import { speakText, stopSpeaking } from '@/hooks/useAudio'
 import { Icon } from '@/components/ui/Icon'
 import { LanguageSelector } from '@/components/shared/LanguageSelector'
+import { SeneBelMark } from '@/components/shared/Logo'
 import './Sidebar.css'
 
 export type TopbarConfig = {
@@ -248,11 +249,11 @@ export function Sidebar({
     <aside className={`sb-sidebar ${open ? 'is-open' : ''}`} aria-label="Primary navigation">
       <div>
         <Link href={homeHref} className="sb-brand" onClick={onClose}>
-          <span className="sb-brand-badge">
-            <LotusIcon size={20} />
+          <span className="sb-brand-mark">
+            <SeneBelMark size={34} />
           </span>
           <span>
-            <span className="sb-brand-title">SeneBel</span>
+            <span className="sb-brand-title">ኀላዊ</span>
             <span className="sb-brand-sub">Heal • Grow • Thrive</span>
           </span>
         </Link>
@@ -286,6 +287,22 @@ export function Sidebar({
           <span>Quick Exit</span>
         </button>
       </div>
+
+      <svg
+        width="108"
+        height="96"
+        viewBox="0 0 110 100"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        className="sb-sidebar-watermark"
+        aria-hidden="true"
+      >
+        <path d="M8 96C26 70 46 46 68 24" />
+        <path d="M26 74c2-15 11-26 24-30-2 14-10 25-24 30Z" fill="currentColor" fillOpacity="0.16" />
+        <path d="M44 54c14-2 25-11 29-24-14 2-25 10-29 24Z" fill="currentColor" fillOpacity="0.14" />
+        <path d="M16 86c-4-14 1-27 12-34 3 13-1 26-12 34Z" fill="currentColor" fillOpacity="0.14" />
+      </svg>
     </aside>
   )
 }
